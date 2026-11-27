@@ -84,7 +84,7 @@ jobs:
         env:
           DB_USER: crm_app
           DB_PASSWORD: ${{ env.CRM_APP_PASSWORD }}
-        run: python manage.py spectacular --validate --file /tmp/schema.yml
+        run: python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
       - name: Tests
         env:
           DB_USER: crm_migrate # test DB create/drop needs DDL
