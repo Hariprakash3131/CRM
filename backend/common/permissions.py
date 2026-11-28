@@ -89,3 +89,16 @@ class HasModulePermission(BasePermission):
         request.permission_scopes = scopes
         request.permission_key = f"{module}.{action}"
         return True
+
+
+class IsStaffOrClientUser(BasePermission):
+    """For the few staff endpoints an agency client may also call (e.g. job approval)."""
+
+    message = "This area is not available for your account type."
+    code = "wrong_portal"
+
+    def has_permission(self, request, view) -> bool:
+        user = request.user
+        return bool(
+            user and user.is_authenticated and getattr(user, "user_type", "") in ("staff", "client")
+        )

@@ -366,10 +366,19 @@ Auth column: **P** public · **S** staff JWT · **C** client JWT · **K** candid
 
 ### M2 Jobs
 CRUD `/jobs` · POST `/jobs/{id}/submit` · POST `/jobs/{id}/approve` · POST `/jobs/{id}/reject` ·
-POST `/jobs/{id}/hold` · POST `/jobs/{id}/close` · CRUD `/jobs/{id}/rounds` · GET `/sources` ·
-GET `/applications` · POST `/applications/bulk-upload` · CRUD `/hiring-costs` ·
+POST `/jobs/{id}/hold` · POST `/jobs/{id}/reopen` · POST `/jobs/{id}/close` ·
+GET/PUT `/jobs/{id}/rounds` (PUT replaces the list) · CRUD `/sources` (read: jobs.read; write:
+settings.*) · GET `/applications` · POST `/applications/bulk-upload` (202; poll
+GET `/bulk-uploads/{id}`) · CRUD `/job-feeds` (settings.*) · CRUD `/hiring-costs` ·
 **public**: GET `/public/{company}/jobs` · GET `/public/{company}/jobs/{slug}` ·
-POST `/public/{company}/jobs/{slug}/apply` · GET `/public/{company}/feed.xml|feed.json`.
+POST `/public/{company}/jobs/{slug}/apply` · GET `/public/{company}/feed.xml|feed.json`
+(`?feed=<token>` from `/job-feeds` tags apply links with the portal's source).
+
+Notes (P4): the candidate status lives on `applications.status` (one candidate can apply to many
+jobs), not on `candidates`. Approve = publish (status Open). Clients approve their own agency
+jobs through the same `/jobs/{id}/approve|reject` (client JWT, scope assigned). Applying twice
+for the same job answers 409 `already_applied`; a match on email/phone for another job links to
+the existing candidate and sets `applications.duplicate_match`.
 
 ### M3 Candidates
 CRUD `/candidates` · GET `/candidates/{id}/timeline` · GET `/candidates/{id}/screening` ·
