@@ -10,6 +10,7 @@ api_v1 = [
     path("", include("apps.platform.urls")),
     path("", include("apps.ai_engine.urls")),
     path("", include("apps.jobs.urls")),
+    path("", include("apps.candidates.urls")),
 ]
 
 urlpatterns = [

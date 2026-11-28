@@ -21,8 +21,18 @@ class CompanyScopedMixin:
 
     scope_owner_field: str | None = None
     scope_team_field: str | None = None
+    scope_distinct: bool = False  # set when own_q/team_q/assigned_q follow a to-many join
 
     def assigned_q(self, user) -> Q | None:
+        return None
+
+    def own_q(self, user) -> Q | None:
+        """Scope "own". Override when ownership is more than one column."""
+        return Q(**{self.scope_owner_field: user.pk}) if self.scope_owner_field else None
+
+    def team_q(self, user) -> Q | None:
+        if self.scope_team_field and user.team_id:
+            return Q(**{self.scope_team_field: user.team_id})
         return None
 
     def get_company(self):
@@ -40,15 +50,16 @@ class CompanyScopedMixin:
             return qs
         user = self.request.user
         condition = Q(pk__in=[])
-        if "own" in scopes and self.scope_owner_field:
-            condition |= Q(**{self.scope_owner_field: user.pk})
-        if "team" in scopes and self.scope_team_field and user.team_id:
-            condition |= Q(**{self.scope_team_field: user.team_id})
-        if "assigned" in scopes:
-            assigned = self.assigned_q(user)
-            if assigned is not None:
-                condition |= assigned
-        return qs.filter(condition)
+        for scope, make in (
+            ("own", self.own_q),
+            ("team", self.team_q),
+            ("assigned", self.assigned_q),
+        ):
+            if scope in scopes:
+                part = make(user)
+                if part is not None:
+                    condition |= part
+        return qs.filter(condition).distinct() if self.scope_distinct else qs.filter(condition)
 
     def perform_create(self, serializer):
         serializer.save(company=self.get_company())

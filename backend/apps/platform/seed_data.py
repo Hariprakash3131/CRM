@@ -228,6 +228,34 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
             "You can ask us to download or delete your data at any time.\n"
         ),
     },
+    {
+        "code": "screening_shortlisted",
+        "channel": "email",
+        "subject": "Good news about your application: {{ job_title }}",
+        "body": (
+            "Hello {{ name }},\n\nYour profile has been shortlisted for {{ job_title }} at "
+            "{{ company }}. We will send you the next step (an online aptitude test) shortly.\n"
+        ),
+    },
+    {
+        "code": "screening_shortlisted",
+        "channel": "whatsapp",
+        "subject": "",
+        "body": (
+            "Hello {{ name }}, you are shortlisted for {{ job_title }} at {{ company }}. "
+            "Watch your email for the next step."
+        ),
+    },
+    {
+        "code": "screening_not_qualified",
+        "channel": "email",
+        "subject": "Your application for {{ job_title }}",
+        "body": (
+            "Hello {{ name }},\n\nThank you for your interest in {{ job_title }} at {{ company }}. "
+            "After reviewing your profile we will not move forward for this role. We will keep "
+            "your profile for future openings that match your skills.\n"
+        ),
+    },
 ]
 
 # Application sources every company starts with (brief §5 step 2 + job portals). Admin can add more.
