@@ -73,6 +73,18 @@ jobs:
           DB_USER: crm_migrate
           DB_PASSWORD: ${{ env.CRM_MIGRATE_PASSWORD }}
         run: python manage.py migrate --noinput
+      - name: Seed demo data as crm_app (the app user can run it)
+        env:
+          DB_USER: crm_app
+          DB_PASSWORD: ${{ env.CRM_APP_PASSWORD }}
+          LOCAL_BLOB_ROOT: /tmp/blobs
+        run: python manage.py seed_demo
+      - name: crm_report reads reporting views only
+        run: |
+          mysql -h127.0.0.1 -ucrm_report -p"$CRM_REPORT_PASSWORD" crm -e "SELECT COUNT(*) FROM vw_job_funnel"
+          if mysql -h127.0.0.1 -ucrm_report -p"$CRM_REPORT_PASSWORD" crm -e "SELECT 1 FROM candidates LIMIT 1"; then
+            echo "crm_report must not read base tables"; exit 1
+          fi
       - name: Django system check + missing migrations (as crm_app)
         env:
           DB_USER: crm_app

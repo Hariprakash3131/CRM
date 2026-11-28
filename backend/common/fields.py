@@ -67,6 +67,26 @@ class EncryptedTextField(models.TextField):
         return super().get_lookup(lookup_name)
 
 
+class EncryptedIntegerField(EncryptedTextField):
+    """Integer stored encrypted (salary / CTC in rupees per year). Not sortable or summable in SQL:
+    reporting views never expose individual salaries anyway (brief: crm_report)."""
+
+    def get_prep_value(self, value: Any) -> Any:
+        if value is None or value == "":
+            return None
+        return encrypt_str(str(int(value)))
+
+    def from_db_value(self, value, expression, connection):
+        if value is None or value == "":
+            return None
+        return int(decrypt_str(value))
+
+    def to_python(self, value: Any) -> Any:
+        if value is None or value == "":
+            return None
+        return int(value)
+
+
 class EncryptedJSONField(EncryptedTextField):
     """JSON value encrypted as a whole (e.g. integration secrets, salary breakup)."""
 

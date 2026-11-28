@@ -26,7 +26,7 @@ CREATE USER IF NOT EXISTS 'crm_migrate'@'%' IDENTIFIED BY '__CRM_MIGRATE_PASSWOR
 GRANT CREATE, ALTER, INDEX, DROP, REFERENCES, CREATE VIEW, SHOW VIEW,
       SELECT, INSERT, UPDATE, DELETE
   ON `crm`.* TO 'crm_migrate'@'%' WITH GRANT OPTION;
-GRANT ALL PRIVILEGES ON `test\_crm%`.* TO 'crm_migrate'@'%';
+GRANT ALL PRIVILEGES ON `test\_crm%`.* TO 'crm_migrate'@'%' WITH GRANT OPTION;
 
 -- 3. crm_report — Dashboard team.
 --    Brief: SELECT only, on reporting views. No access to phone, email, ID documents,
