@@ -8,6 +8,7 @@ from common.views import HealthView
 api_v1 = [
     path("health/", HealthView.as_view(), name="health"),
     path("", include("apps.platform.urls")),
+    path("", include("apps.ai_engine.urls")),
 ]
 
 urlpatterns = [

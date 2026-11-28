@@ -1,7 +1,7 @@
 """Hardening shared by staging and prod. Not used on its own."""
 
 from .base import *  # noqa: F403
-from .base import env, env_list
+from .base import env, env_bool, env_list
 
 DEBUG = False
 SECRET_KEY = env("DJANGO_SECRET_KEY", required=True)
@@ -17,6 +17,9 @@ if not FIELD_ENCRYPTION_KEYS:
     from django.core.exceptions import ImproperlyConfigured
 
     raise ImproperlyConfigured("FIELD_ENCRYPTION_KEYS is required outside dev")
+
+# Real AI by default outside dev; fake mode must be switched on explicitly (e.g. demo fallback).
+AI_FAKE_MODE = env_bool("AI_FAKE_MODE", False)
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True

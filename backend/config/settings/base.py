@@ -218,6 +218,24 @@ WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID")
 WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN")
 MARKETPLACE_WEBHOOK_SECRET = env("MARKETPLACE_WEBHOOK_SECRET")
 
+# --- AI engine (apps/ai_engine/service.py is the only caller of Azure OpenAI) ----------
+# FAKE mode: deterministic rule-based outputs, no network. Default on until Azure keys exist.
+AI_FAKE_MODE = env_bool("AI_FAKE_MODE", True)
+AZURE_OPENAI_ENDPOINT = env("AZURE_OPENAI_ENDPOINT")
+AZURE_OPENAI_API_KEY = env("AZURE_OPENAI_API_KEY")
+AZURE_OPENAI_DEPLOYMENT = env("AZURE_OPENAI_DEPLOYMENT", "gpt-4o-mini")
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT = env(
+    "AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-small"
+)
+AZURE_OPENAI_API_VERSION = env("AZURE_OPENAI_API_VERSION", "2024-10-21")
+AI_TIMEOUT_S = float(env("AI_TIMEOUT_S", "30"))
+AI_MAX_OUTPUT_TOKENS = int(env("AI_MAX_OUTPUT_TOKENS", "1500"))
+# Prices in rupees per 1,000 tokens — set from the Azure price sheet for your deployment.
+AI_PRICE_INR_PER_1K_INPUT = env("AI_PRICE_INR_PER_1K_INPUT", "0.0130")
+AI_PRICE_INR_PER_1K_OUTPUT = env("AI_PRICE_INR_PER_1K_OUTPUT", "0.0520")
+AI_PRICE_INR_PER_1K_EMBEDDING = env("AI_PRICE_INR_PER_1K_EMBEDDING", "0.0017")
+AI_CHAT_HANDOVER_BELOW = float(env("AI_CHAT_HANDOVER_BELOW", "0.5"))
+
 # --- Reporting views (apps/analytics) ------------------------------------------
 # MySQL account that gets SELECT on each vw_* view (and nothing else). Empty = no grants.
 REPORTING_DB_USER = env("REPORTING_DB_USER", "'crm_report'@'%'")
