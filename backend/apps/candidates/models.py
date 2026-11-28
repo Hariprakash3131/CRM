@@ -110,6 +110,10 @@ class CandidateFile(CompanyScopedModel):
     parse_status = models.CharField(
         max_length=10, choices=ParseStatus.choices, default=ParseStatus.PENDING
     )
+    extracted_text = EncryptedTextField(
+        blank=True, default="", help_text="CV text (encrypted: it holds contact details)"
+    )
+    ocr_used = models.BooleanField(default=False)
     parsed_at = models.DateTimeField(null=True, blank=True)
     error = models.TextField(blank=True)
 

@@ -257,4 +257,8 @@ def submit_application(
             )
         except TemplateNotFound:
             log.warning("application_received template missing for company %s", company.pk)
+    # M3 screening pipeline, queued after the acknowledgement so that email goes out first
+    from apps.candidates.tasks import screen_application
+
+    transaction.on_commit(lambda: screen_application.delay(application.pk))
     return Outcome(application, candidate, created, match, notes)

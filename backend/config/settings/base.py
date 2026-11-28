@@ -178,6 +178,10 @@ SPECTACULAR_SETTINGS = {
         "LanguageEnum": "apps.platform.models.Language",
         "ScopeEnum": "apps.platform.models.Scope",
         "JobCloseReasonEnum": "common.statuses.JobCloseReason",
+        "ScreeningDecisionEnum": "common.statuses.ScreeningDecision",
+        "CandidateStatusEnum": "common.statuses.CandidateStatus",
+        "ManualStatusEnum": "apps.candidates.serializers.MANUAL_STATUSES",
+        "CvFlagReviewStatusEnum": "apps.candidates.serializers.CV_FLAG_REVIEW_STATUSES",
     },
 }
 
@@ -235,6 +239,12 @@ MARKETPLACE_WEBHOOK_SECRET = env("MARKETPLACE_WEBHOOK_SECRET")
 CAREER_SITE_URL = env("CAREER_SITE_URL", "http://localhost:5173").rstrip("/")
 CV_MAX_BYTES = int(env("CV_MAX_BYTES", str(5 * 1024 * 1024)))
 BULK_UPLOAD_MAX_FILES = int(env("BULK_UPLOAD_MAX_FILES", "50"))
+
+# --- Scanned CVs: Azure Document Intelligence (prebuilt-read). Empty = scanned CVs wait for review.
+AZURE_DOC_INTELLIGENCE_ENDPOINT = env("AZURE_DOC_INTELLIGENCE_ENDPOINT").rstrip("/")
+AZURE_DOC_INTELLIGENCE_KEY = env("AZURE_DOC_INTELLIGENCE_KEY")
+AZURE_DOC_INTELLIGENCE_API_VERSION = env("AZURE_DOC_INTELLIGENCE_API_VERSION", "2024-11-30")
+OCR_TIMEOUT_S = float(env("OCR_TIMEOUT_S", "60"))
 
 # --- AI engine (apps/ai_engine/service.py is the only caller of Azure OpenAI) ----------
 # FAKE mode: deterministic rule-based outputs, no network. Default on until Azure keys exist.

@@ -387,6 +387,14 @@ POST `/screening-results/{id}/override` · GET `/candidates/compare?ids=` · POS
 **portal**: GET/PATCH `/portal/profile` · GET `/portal/applications` · POST `/portal/data-export` ·
 POST `/portal/data-deletion`.
 
+Notes (P5): `POST /candidates/{id}/status` takes `{application, status, reason}` for the manual
+side statuses rejected / on_hold / withdrawn (reason always required, audit logged);
+`POST /candidates/{id}/rescreen` `{application}` queues screening again (screening.override).
+Screening runs in Celery right after an application is saved; scanned CVs use Azure Document
+Intelligence when configured, otherwise the file is marked `needs_ocr` and the recruiter is
+notified. Blind mode hides name, email, phone, photo, gender, date of birth and college until
+the candidate has been Shortlisted for any job. Recruiter review (40–59) sends no message.
+
 ### AI engine
 GET `/ai/results/{id}` · GET `/ai/usage` (settings.read) — functions are internal (no public endpoint
 to call the model).

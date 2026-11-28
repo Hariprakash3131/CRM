@@ -138,7 +138,7 @@ def test_apply_creates_candidate_application_cv_and_ack_email(
 
     app = Application.objects.get(job=jobs["open"])
     cand = app.candidate
-    assert app.status == "applied" and app.source.code == "career-page"
+    assert app.source.code == "career-page"  # status moves on: screening runs (P5)
     assert app.owner_id == jobs["open"].owner_id and app.duplicate_match == ""
     assert cand.full_name == "Kavya Ramesh" and cand.phone == "+919876543210"
     with connection.cursor() as cur:  # stored encrypted (rule 5)
@@ -149,14 +149,16 @@ def test_apply_creates_candidate_application_cv_and_ack_email(
 
     file = CandidateFile.objects.get(candidate=cand)
     assert file.kind == "cv" and file.mime == "application/pdf" and file_exists(file.path)
-    assert StatusHistory.objects.get(application=app).to_status == "applied"
+    assert StatusHistory.objects.filter(application=app).first().to_status == "applied"
     applied = TimelineEvent.objects.get(application=app, kind="applied")
     assert applied.payload["consent"]["kind"] == "data_use"
     assert applied.payload["consent"]["basis"] == "applicant_form"
 
-    log = MessageLog.objects.get(related_type="application", related_id=app.pk)
+    log = MessageLog.objects.get(
+        related_type="application", related_id=app.pk, template__code="application_received"
+    )
     assert log.status == "sent" and "Python Developer" in log.subject
-    assert ConsoleProvider.outbox and "APP-" in ConsoleProvider.outbox[-1].body
+    assert any("APP-" in m.body for m in ConsoleProvider.outbox)
 
 
 def test_second_application_with_same_email_is_caught_as_duplicate(api, company_a, jobs):
