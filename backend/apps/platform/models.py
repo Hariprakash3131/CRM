@@ -448,6 +448,7 @@ class IntegrationKind(models.TextChoices):
     GOOGLE = "google", "Google Calendar"
     TEAMS = "teams", "Microsoft Teams"
     AZURE_OPENAI = "azure_openai", "Azure OpenAI"
+    APP_MAILBOX = "app_mailbox", "Application mailbox (IMAP)"
 
 
 class Integration(CompanyScopedModel):

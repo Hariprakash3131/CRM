@@ -14,7 +14,7 @@ from apps.platform.models import (
     User,
     UserRole,
 )
-from apps.platform.seed_data import CATALOGUE, DEFAULT_TEMPLATES, SYSTEM_ROLES
+from apps.platform.seed_data import CATALOGUE, DEFAULT_SOURCES, DEFAULT_TEMPLATES, SYSTEM_ROLES
 from apps.platform.services.permissions import bump_users_with_role
 
 
@@ -60,6 +60,13 @@ def seed_company(company: Company, *, reset_matrix: bool = False) -> dict[str, i
             channel=tpl["channel"],
             language="en",
             defaults={"subject": tpl["subject"], "body": tpl["body"]},
+        )
+
+    from apps.jobs.models import Source  # platform seeds the jobs defaults too
+
+    for code, name, kind in DEFAULT_SOURCES:
+        Source.objects.get_or_create(
+            company=company, code=code, defaults={"name": name, "kind": kind}
         )
 
     Subscription.objects.get_or_create(company=company)

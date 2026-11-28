@@ -148,6 +148,11 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 25,
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Public endpoints only (career page, apply, feeds); staff APIs are not throttled.
+    "DEFAULT_THROTTLE_RATES": {
+        "public_read": env("THROTTLE_PUBLIC_READ", "120/min"),
+        "public_apply": env("THROTTLE_PUBLIC_APPLY", "10/hour"),
+    },
 }
 
 SIMPLE_JWT = {
@@ -172,6 +177,7 @@ SPECTACULAR_SETTINGS = {
         "ChannelEnum": "apps.platform.models.Channel",
         "LanguageEnum": "apps.platform.models.Language",
         "ScopeEnum": "apps.platform.models.Scope",
+        "JobCloseReasonEnum": "common.statuses.JobCloseReason",
     },
 }
 
@@ -186,7 +192,13 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
-CELERY_BEAT_SCHEDULE: dict = {}  # filled by later phases (reminders, retention, daily summary)
+# Later phases add reminders, retention and the daily summary.
+CELERY_BEAT_SCHEDULE: dict = {
+    "poll-application-mailboxes": {
+        "task": "apps.jobs.tasks.poll_application_mailboxes",
+        "schedule": float(env("APP_MAILBOX_POLL_SECONDS", "300")),
+    },
+}
 
 # --- Field encryption (rule 5) --------------------------------------------
 # FIELD_ENCRYPTION_KEYS: comma-separated Fernet keys (first encrypts, all decrypt -> rotation).
@@ -217,6 +229,12 @@ WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", "v20.0")
 WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID")
 WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN")
 MARKETPLACE_WEBHOOK_SECRET = env("MARKETPLACE_WEBHOOK_SECRET")
+
+# --- Jobs / career page (apps.jobs) ----------------------------------------------
+# Public site (React) base URL, used for links in job feeds; e.g. https://careers.example.test
+CAREER_SITE_URL = env("CAREER_SITE_URL", "http://localhost:5173").rstrip("/")
+CV_MAX_BYTES = int(env("CV_MAX_BYTES", str(5 * 1024 * 1024)))
+BULK_UPLOAD_MAX_FILES = int(env("BULK_UPLOAD_MAX_FILES", "50"))
 
 # --- AI engine (apps/ai_engine/service.py is the only caller of Azure OpenAI) ----------
 # FAKE mode: deterministic rule-based outputs, no network. Default on until Azure keys exist.

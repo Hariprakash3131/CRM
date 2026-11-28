@@ -173,7 +173,9 @@ class Seeder:
         team.lead = users["recruiter1"]
         team.save(update_fields=["lead"])
         sources = {
-            code: Source.objects.create(company=company, code=code, name=label, kind=kind)
+            code: Source.objects.get_or_create(
+                company=company, code=code, defaults={"name": label, "kind": kind}
+            )[0]
             for code, label, kind in data.SOURCES
         }
         self.sources = sources

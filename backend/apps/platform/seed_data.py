@@ -218,4 +218,28 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
         "subject": "Welcome to {{ company }} CRM",
         "body": "Hello {{ name }},\n\nYour account has been created. Sign in at {{ login_url }}.\n",
     },
+    {
+        "code": "application_received",
+        "channel": "email",
+        "subject": "We received your application: {{ job_title }}",
+        "body": (
+            "Hello {{ name }},\n\nThank you for applying for {{ job_title }} at {{ company }}. "
+            "Your reference is {{ reference }}. We will email you about the next steps.\n\n"
+            "You can ask us to download or delete your data at any time.\n"
+        ),
+    },
+]
+
+# Application sources every company starts with (brief §5 step 2 + job portals). Admin can add more.
+DEFAULT_SOURCES: list[tuple[str, str, str]] = [
+    ("career-page", "Career page", "career_page"),
+    ("candidate-portal", "Candidate portal", "candidate_portal"),
+    ("naukri", "Naukri", "job_portal"),
+    ("linkedin", "LinkedIn", "job_portal"),
+    ("indeed", "Indeed", "job_portal"),
+    ("whatsapp", "WhatsApp", "whatsapp"),
+    ("referral", "Employee referral", "referral"),
+    ("bulk-upload", "Bulk CV upload", "bulk_upload"),
+    ("email", "Application email", "email"),
+    ("chatbot", "Chatbot", "chatbot"),
 ]
