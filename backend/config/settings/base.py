@@ -24,7 +24,7 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in env(name, default).split(",") if item.strip()]
 
 
-SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-only-insecure-key")
+SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-only-insecure-key-never-use-outside-a-laptop-0001")
 DEBUG = False
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 
@@ -38,12 +38,16 @@ INSTALLED_APPS = [
     # third party
     "rest_framework",
     "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "drf_spectacular",
     "corsheaders",
     "django_filters",
     # project
-    "common",
+    "common.apps.CommonConfig",
+    "apps.platform",
 ]
+
+AUTH_USER_MODEL = "platform.User"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -123,7 +127,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # --- REST framework -------------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "common.authentication.CompanyJWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_FILTER_BACKENDS": [
@@ -131,8 +135,9 @@ REST_FRAMEWORK = {
         "rest_framework.filters.OrderingFilter",
         "rest_framework.filters.SearchFilter",
     ],
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "DEFAULT_PAGINATION_CLASS": "common.pagination.StandardPagination",
     "PAGE_SIZE": 25,
+    "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -140,6 +145,8 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": False,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
@@ -150,6 +157,13 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "UserTypeEnum": "apps.platform.models.UserType",
+        "PortalUserTypeEnum": "apps.platform.models.PORTAL_USER_TYPES",
+        "ChannelEnum": "apps.platform.models.Channel",
+        "LanguageEnum": "apps.platform.models.Language",
+        "ScopeEnum": "apps.platform.models.Scope",
+    },
 }
 
 # --- CORS -----------------------------------------------------------------
@@ -164,6 +178,36 @@ CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 CELERY_BEAT_SCHEDULE: dict = {}  # filled by later phases (reminders, retention, daily summary)
+
+# --- Field encryption (rule 5) --------------------------------------------
+# FIELD_ENCRYPTION_KEYS: comma-separated Fernet keys (first encrypts, all decrypt -> rotation).
+# Generate one with: Fernet.generate_key() from cryptography.fernet
+FIELD_ENCRYPTION_KEYS = env_list("FIELD_ENCRYPTION_KEYS")
+FIELD_HASH_KEY = env("FIELD_HASH_KEY")
+
+# --- Portal OTP login -------------------------------------------------------
+OTP_TTL_MINUTES = int(env("OTP_TTL_MINUTES", "10"))
+OTP_MAX_ATTEMPTS = int(env("OTP_MAX_ATTEMPTS", "5"))
+OTP_MAX_REQUESTS_PER_HOUR = int(env("OTP_MAX_REQUESTS_PER_HOUR", "5"))
+
+# --- Messaging (apps.platform.messaging) ---------------------------------------
+# Provider per channel: console | smtp (email) | msg91 (sms) | whatsapp_cloud (whatsapp)
+MESSAGING_PROVIDERS = {
+    "email": env("MESSAGING_EMAIL_PROVIDER", "console"),
+    "sms": env("MESSAGING_SMS_PROVIDER", "console"),
+    "whatsapp": env("MESSAGING_WHATSAPP_PROVIDER", "console"),
+}
+EMAIL_HOST = env("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(env("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "CRM <no-reply@example.test>")
+MSG91_AUTH_KEY = env("MSG91_AUTH_KEY")
+WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", "v20.0")
+WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID")
+WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN")
+MARKETPLACE_WEBHOOK_SECRET = env("MARKETPLACE_WEBHOOK_SECRET")
 
 # --- External services (filled in by later phases) -------------------------
 JUDGE0_URL = env("JUDGE0_URL", "http://127.0.0.1:2358")

@@ -7,6 +7,7 @@ from common.views import HealthView
 # Every module adds its routes here (one include per app) as the phases land.
 api_v1 = [
     path("health/", HealthView.as_view(), name="health"),
+    path("", include("apps.platform.urls")),
 ]
 
 urlpatterns = [

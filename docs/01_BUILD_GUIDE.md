@@ -222,15 +222,15 @@ Indexes start with `company_id`.
 | teams | id, company_id, name, lead_user_id | enables scope `team` |
 | users | id, company_id, user_type (staff/client/candidate), full_name, email 🔒, email_hash #, phone 🔒, phone_hash #, password (staff only), team_id, is_active, is_platform_admin, perm_version, last_login, client_id (client users, M7), candidate_id (candidate users, M3) | unique (company_id, user_type, email_hash) |
 | roles | id, company_id, name, description, is_system, user_type | 7 brief roles + Super Admin; is_system roles cannot be deleted |
-| permissions | id, module, action, description | global catalogue, unique (module, action); `company_id` = platform company (kept for the rule) |
+| permissions | id, company_id, module, action, description | catalogue seeded per company by `seed_roles`; unique (company_id, module, action) |
 | role_permissions | id, company_id, role_id, permission_id, scope (all/team/own/assigned) | unique (role_id, permission_id) |
 | user_roles | id, company_id, user_id, role_id, assigned_by_id | unique (user_id, role_id) |
 | company_settings | id, company_id, key, value_json, updated_by_id | e.g. screening.weights, screening.cutoffs, proctoring.third_strike_action, retention.days, offer.validity_days, blind_mode |
 | message_templates | id, company_id, code, channel (email/sms/whatsapp), language (en/ta/hi), subject, body, is_active, provider_template_id | unique (company_id, code, channel, language) |
-| message_logs | id, company_id, template_id, channel, to_hash #, to_masked, subject, body_preview, status (queued/sent/failed/delivered), provider, provider_message_id, error, related_type, related_id, sent_at | never store the full address in clear |
+| message_logs | id, company_id, template_id, channel, to_address 🔒, to_hash #, to_masked, subject, body 🔒, status (queued/sent/failed/delivered), provider, provider_message_id, error, attempts, related_type, related_id, sent_at | body is encrypted (may hold OTP codes); only the log id goes through Celery |
 | notifications | id, company_id, user_id, kind, title, body, link, is_read, read_at | bell |
 | audit_logs | id, company_id, actor_id, actor_type, action, object_type, object_id, reason, changes_json, ip, user_agent, created_at | append-only (no update/delete in app) |
-| consents | id, company_id, user_id, candidate_id, kind (data_use/recording/proctoring), version, granted, ip, user_agent, granted_at, withdrawn_at | DPDP Act |
+| consents | id, company_id, user_id, kind (data_use/recording/proctoring), version, granted, context_type, context_id, ip, user_agent, created_at, withdrawn_at | DPDP Act |
 | otp_codes | id, company_id, user_id, purpose (login/offer_accept), code_hash, expires_at, attempts, max_attempts, used_at, ip | 6 digits, 10 min, 5 attempts, single use |
 | subscriptions | id, company_id, plan, seats, status, marketplace_subscription_id, starts_at, ends_at | Azure Marketplace webhook |
 | integrations | id, company_id, kind (smtp/msg91/whatsapp/outlook/google/teams/azure_openai), config 🔒 (JSON), is_enabled, last_checked_at, status | secrets encrypted |
@@ -359,7 +359,7 @@ Auth column: **P** public · **S** staff JWT · **C** client JWT · **K** candid
 | POST `/messages/send` | S | messages.create | send a template to a user/candidate (async) |
 | GET `/notifications` · POST `/notifications/{id}/read` · POST `/notifications/read-all` | S/C/K | – (own) | bell |
 | GET `/audit-logs` | S | audit.read | filter by actor, action, object, date |
-| POST `/consents` · GET `/consents` | K / S | – own / candidates.read | record / view consent |
+| GET/POST `/portal/consents` · GET `/consents` | K / S | own / candidates.read | candidate records own consent / staff view |
 | GET/PUT `/subscription` | S | settings.read / settings.update | plan, seats |
 | POST `/marketplace/webhook` | P (signed) | – | Azure Marketplace events |
 | CRUD `/integrations` · POST `/integrations/{id}/test` | S | settings.* | integration configs (secrets write-only) |
