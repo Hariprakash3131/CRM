@@ -45,6 +45,15 @@ INSTALLED_APPS = [
     # project
     "common.apps.CommonConfig",
     "apps.platform",
+    "apps.jobs",
+    "apps.candidates",
+    "apps.ai_engine",
+    "apps.chatbot",
+    "apps.aptitude",
+    "apps.interviews",
+    "apps.assessments",
+    "apps.hiring",
+    "apps.analytics",
 ]
 
 AUTH_USER_MODEL = "platform.User"
@@ -208,6 +217,14 @@ WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", "v20.0")
 WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID")
 WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN")
 MARKETPLACE_WEBHOOK_SECRET = env("MARKETPLACE_WEBHOOK_SECRET")
+
+# --- Reporting views (apps/analytics) ------------------------------------------
+# MySQL account that gets SELECT on each vw_* view (and nothing else). Empty = no grants.
+REPORTING_DB_USER = env("REPORTING_DB_USER", "'crm_report'@'%'")
+
+# --- Files ------------------------------------------------------------------------
+# Dev/test store files on disk here; staging/prod use Azure Blob (added with uploads in P4/P5).
+LOCAL_BLOB_ROOT = env("LOCAL_BLOB_ROOT", str(BASE_DIR / "media"))
 
 # --- External services (filled in by later phases) -------------------------
 JUDGE0_URL = env("JUDGE0_URL", "http://127.0.0.1:2358")
