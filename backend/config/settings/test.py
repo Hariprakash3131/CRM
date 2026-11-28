@@ -11,5 +11,9 @@ CELERY_TASK_EAGER_PROPAGATES = True
 # Throttling is tested explicitly; keep it out of the way elsewhere.
 REST_FRAMEWORK = {
     **REST_FRAMEWORK,  # noqa: F405
-    "DEFAULT_THROTTLE_RATES": {"public_read": "10000/min", "public_apply": "10000/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "public_read": "10000/min",
+        "public_apply": "10000/min",
+        "public_chat": "10000/min",
+    },
 }

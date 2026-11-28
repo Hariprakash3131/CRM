@@ -164,7 +164,7 @@ def save_profile(candidate: Candidate, data: dict) -> None:
         )
         for e in data.get("education", [])
     )
-    CandidateProject.objects.filter(candidate=candidate).delete()
+    CandidateProject.objects.filter(candidate=candidate, source=SkillSource.CV).delete()
     CandidateProject.objects.bulk_create(
         CandidateProject(
             company_id=co,

@@ -402,6 +402,14 @@ to call the model).
 ### Chatbot
 POST `/chat/sessions` · POST `/chat/sessions/{id}/messages` · POST `/chat/sessions/{id}/language` ·
 GET/POST `/webhooks/whatsapp` · GET `/chat/handovers` · POST `/chat/handovers/{id}/take`.
+Also GET `/chat/sessions/{id}/messages?after=` (widget polls for recruiter replies) and
+POST `/chat/handovers/{id}/reply|release`. Web sessions return a `token` that the widget sends as
+`X-Chat-Token`. Notes (P6): consent first, then name / email / phone are asked by bot code (the
+fairness filter strips contact details before any AI prompt); the eight profile slots go through
+`ai_engine.chat_reply`; a CV completes the application via the shared `submit_application`
+(source `chatbot` or `whatsapp`), which queues screening. Status check and slot booking only for
+verified identities (WhatsApp number, or a signed-in candidate on the web). WhatsApp POSTs need a
+valid `X-Hub-Signature-256` (app secret); the company is found from `phone_number_id`.
 
 ### M4 Aptitude
 CRUD `/questions` · POST `/questions/import` · CRUD `/tests` · POST `/tests/{id}/invite` ·
