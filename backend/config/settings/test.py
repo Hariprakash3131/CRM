@@ -15,5 +15,11 @@ REST_FRAMEWORK = {
         "public_read": "10000/min",
         "public_apply": "10000/min",
         "public_chat": "10000/min",
+        "portal_test": "10000/min",
     },
 }
+
+# Test files go to a throw-away folder, not the dev media folder.
+import tempfile  # noqa: E402
+
+LOCAL_BLOB_ROOT = tempfile.mkdtemp(prefix="crm-test-blobs-")

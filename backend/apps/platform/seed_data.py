@@ -247,6 +247,36 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
         ),
     },
     {
+        "code": "aptitude_invite",
+        "channel": "email",
+        "subject": "Your online aptitude test for {{ job_title }}",
+        "body": (
+            "Hello {{ name }},\n\nPlease take the {{ test_name }} ({{ duration }} minutes) for "
+            "{{ job_title }} at {{ company }}: {{ link }}\n\nThe link works until {{ expires }}. "
+            "You need a laptop with a camera, microphone and screen sharing. The test is "
+            "proctored and recorded only after you agree.\n"
+        ),
+    },
+    {
+        "code": "aptitude_invite",
+        "channel": "whatsapp",
+        "subject": "",
+        "body": (
+            "Hello {{ name }}, your aptitude test for {{ job_title }} is ready: {{ link }} "
+            "(valid until {{ expires }})."
+        ),
+    },
+    {
+        "code": "round1_pick_slot",
+        "channel": "email",
+        "subject": "You passed the aptitude test: pick your Round 1 slot",
+        "body": (
+            "Hello {{ name }},\n\nWell done! You passed the aptitude test for {{ job_title }}. "
+            "Choose a time for your Round 1 AI interview at {{ portal_url }} or send "
+            "'book a slot' to our WhatsApp assistant.\n"
+        ),
+    },
+    {
         # Chatbot replies on WhatsApp (inside the 24-hour customer-service window)
         "code": "chat_reply",
         "channel": "whatsapp",

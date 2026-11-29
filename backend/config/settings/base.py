@@ -153,6 +153,7 @@ REST_FRAMEWORK = {
         "public_read": env("THROTTLE_PUBLIC_READ", "120/min"),
         "public_apply": env("THROTTLE_PUBLIC_APPLY", "10/hour"),
         "public_chat": env("THROTTLE_PUBLIC_CHAT", "30/min"),
+        "portal_test": env("THROTTLE_PORTAL_TEST", "240/min"),
     },
 }
 
@@ -201,6 +202,10 @@ CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 # Later phases add reminders, retention and the daily summary.
 CELERY_BEAT_SCHEDULE: dict = {
+    "expire-overdue-test-attempts": {
+        "task": "apps.aptitude.tasks.expire_overdue_attempts",
+        "schedule": 60.0,
+    },
     "poll-application-mailboxes": {
         "task": "apps.jobs.tasks.poll_application_mailboxes",
         "schedule": float(env("APP_MAILBOX_POLL_SECONDS", "300")),
@@ -280,6 +285,11 @@ REPORTING_DB_USER = env("REPORTING_DB_USER", "'crm_report'@'%'")
 # --- Files ------------------------------------------------------------------------
 # Dev/test store files on disk here; staging/prod use Azure Blob (added with uploads in P4/P5).
 LOCAL_BLOB_ROOT = env("LOCAL_BLOB_ROOT", str(BASE_DIR / "media"))
+# Azure Blob Storage (short-lived SAS URLs for browser uploads). Empty = signed local URLs (dev).
+AZURE_STORAGE_ACCOUNT = env("AZURE_STORAGE_ACCOUNT")
+AZURE_STORAGE_KEY = env("AZURE_STORAGE_KEY")
+AZURE_STORAGE_CONTAINER = env("AZURE_STORAGE_CONTAINER")
+UPLOAD_MAX_BYTES = int(env("UPLOAD_MAX_BYTES", str(25 * 1024 * 1024)))  # 10-second clips
 
 # --- External services (filled in by later phases) -------------------------
 JUDGE0_URL = env("JUDGE0_URL", "http://127.0.0.1:2358")
