@@ -354,7 +354,11 @@ def test_whatsapp_slot_booking(wa_post, wa_settings, company_a, screen_job):
     assert interview.status == "scheduled" and interview.slot_id == slots[1].pk
     slots[1].refresh_from_db()
     assert slots[1].is_booked
-    assert "Booked" in MessageLog.objects.filter(channel="whatsapp").order_by("-id").first().body
+    replies = MessageLog.objects.filter(channel="whatsapp", template__code="chat_reply")
+    assert "Booked" in replies.order_by("-id").first().body
+    assert MessageLog.objects.filter(
+        template__code="interview_scheduled", channel="whatsapp"
+    ).exists()
     assert TimelineEvent.objects.filter(kind="interview_booked", application=app).exists()
 
 

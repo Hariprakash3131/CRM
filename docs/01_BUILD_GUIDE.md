@@ -438,6 +438,21 @@ POST `/interviews/{id}/no-show` · GET `/interviews/{id}/scorecard` · GET `/rec
 **portal**: GET `/portal/slots` · POST `/portal/interviews/{id}/book` · POST `/portal/interviews/{id}/reschedule`
 · POST `/portal/ai-interview/{id}/start` · POST `/portal/ai-interview/{id}/answer` ·
 POST `/portal/ai-interview/{id}/finish` · GET `/speech/token`.
+Also: GET/DELETE `/slots`, POST `/slots/generate`, GET `/portal/interviews`, GET `/portal/ai-interview/{id}`
+(state + current question), POST `/portal/ai-interview/{id}/recording-url` and `/recording`.
+Notes (P8): portal calls use the candidate JWT (email OTP login). Booking moves Aptitude passed →
+Round 1 scheduled and sends the invitation (email + WhatsApp); a calendar event is created in the
+company calendar (Outlook Graph or Google, from integrations; none configured = no sync) and moved
+on reschedule. The candidate may reschedule `interviews.reschedule_limit` times (1); staff moves
+need a reason, are audited and do not use it. No-show: 1st miss → back to waiting for a slot +
+reminder; 2nd → interview No-show and application No-show (AI interviews detected by beat).
+Reminders 24 h and 1 h before. AI interview: join 10 min before to 15 min after; questions from
+`ai.generate_questions` (job + CV); each answer scored by `ai.score_answer`; a weak answer (< 60)
+gets one follow-up right after it (max 3); scorecard = average per dimension over the main
+questions (unanswered = 0, a follow-up can lift its question) × weights 35/25/20/10/10; Pass ≥ 60
+→ Round 1 passed; Fail notifies the recruiter (a person rejects). Recording upload only with the
+candidate's recording consent; the transcript (all Q/A) is linked to the recording; every
+`/recordings/{id}` view is audit logged.
 
 ### M6 Assessments
 CRUD `/assessments` · CRUD `/coding-problems` (+ test cases) · **portal**: POST `/portal/round2/{id}/start`

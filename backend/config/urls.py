@@ -14,6 +14,7 @@ api_v1 = [
     path("", include("apps.candidates.urls")),
     path("", include("apps.chatbot.urls")),
     path("", include("apps.aptitude.urls")),
+    path("", include("apps.interviews.urls")),
     path("files/local/<str:token>/", LocalFileView.as_view(), name="local-file"),
 ]
 
