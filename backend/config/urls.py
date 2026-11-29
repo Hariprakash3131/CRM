@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from common.files import LocalFileView
 from common.views import HealthView
 
 # Every module adds its routes here (one include per app) as the phases land.
@@ -12,6 +13,8 @@ api_v1 = [
     path("", include("apps.jobs.urls")),
     path("", include("apps.candidates.urls")),
     path("", include("apps.chatbot.urls")),
+    path("", include("apps.aptitude.urls")),
+    path("files/local/<str:token>/", LocalFileView.as_view(), name="local-file"),
 ]
 
 urlpatterns = [

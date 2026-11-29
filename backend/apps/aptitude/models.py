@@ -67,6 +67,7 @@ class AptitudeTest(CompanyScopedModel):
 
 
 class TestInvite(CompanyScopedModel):
+    __test__ = False  # not a pytest test class
     test = models.ForeignKey(AptitudeTest, on_delete=models.PROTECT, related_name="invites")
     application = models.ForeignKey(
         "jobs.Application", on_delete=models.CASCADE, related_name="test_invites"
@@ -98,6 +99,7 @@ class ReviewStatus(models.TextChoices):
 
 
 class TestAttempt(CompanyScopedModel):
+    __test__ = False  # not a pytest test class
     invite = models.OneToOneField(TestInvite, on_delete=models.CASCADE, related_name="attempt")
     status = models.CharField(
         max_length=12, choices=AttemptStatus.choices, default=AttemptStatus.NOT_STARTED
@@ -105,6 +107,9 @@ class TestAttempt(CompanyScopedModel):
     started_at = models.DateTimeField(null=True, blank=True)
     deadline_at = models.DateTimeField(null=True, blank=True)
     submitted_at = models.DateTimeField(null=True, blank=True)
+    remaining_seconds = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Time left when frozen (a recruiter may let them resume)"
+    )
     strikes = models.PositiveSmallIntegerField(default=0)
     integrity_score = models.SmallIntegerField(default=100, help_text="100 minus violation points")
     score = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)

@@ -418,6 +418,19 @@ POST `/portal/tests/{token}/consent` · POST `/portal/tests/{token}/start` ·
 POST `/portal/attempts/{id}/answers` · POST `/portal/attempts/{id}/violations` ·
 POST `/portal/attempts/{id}/clip-url` · POST `/portal/attempts/{id}/submit` ·
 **staff**: GET `/attempts/{id}/report` · GET `/proctoring/review-queue` · POST `/attempts/{id}/review`.
+Also GET `/portal/attempts/{id}` (resume), GET `/attempts` and GET `/attempts/{id}/evidence?violation=&kind=`
+(short-lived clip link, audit logged). Portal attempt calls send the invite token as `X-Test-Token`.
+Notes (P7): the attempt row is created with the invite; `clip-url` also serves the ID photo
+(`kind=id_photo`) before the precheck. Start is refused until camera, microphone, full-screen share,
+full screen, ID photo + face match (browser score ≥ 0.60, photo kept for the reviewer) and both
+consents (proctoring, recording) are recorded. Strikes: 1 warning, 2 final warning, 3 freeze (or
+terminate when `proctoring.third_strike_action` = terminate); integrity = max(0, 100 − points).
+Any violation → review pending and status Under integrity review; nobody is rejected before the
+review, and Malpractice is refused when the only violations are eye movement. Pass = percent above
+the test's pass mark (50 → 50% fails) and review cleared → Aptitude passed → Round 1 interview
+(pending slot) + email. Valid review on a frozen test can resume the time left. Beat auto-submits
+overdue attempts every minute. Uploads: Azure Blob SAS when `AZURE_STORAGE_*` is set, otherwise
+signed local `/files/local/<token>` URLs (dev).
 
 ### M5 Interviews
 CRUD `/availability` · GET `/interviews` · POST `/interviews` · POST `/interviews/{id}/reschedule` ·
