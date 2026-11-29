@@ -11,6 +11,7 @@ api_v1 = [
     path("", include("apps.ai_engine.urls")),
     path("", include("apps.jobs.urls")),
     path("", include("apps.candidates.urls")),
+    path("", include("apps.chatbot.urls")),
 ]
 
 urlpatterns = [

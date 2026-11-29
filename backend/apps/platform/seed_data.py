@@ -247,6 +247,13 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
         ),
     },
     {
+        # Chatbot replies on WhatsApp (inside the 24-hour customer-service window)
+        "code": "chat_reply",
+        "channel": "whatsapp",
+        "subject": "",
+        "body": "{{ text }}",
+    },
+    {
         "code": "screening_not_qualified",
         "channel": "email",
         "subject": "Your application for {{ job_title }}",

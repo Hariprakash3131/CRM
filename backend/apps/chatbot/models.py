@@ -2,6 +2,7 @@
 
 from django.db import models
 
+from common.fields import EncryptedTextField
 from common.models import CompanyScopedModel
 
 
@@ -29,6 +30,18 @@ class ChatSession(CompanyScopedModel):
     application = models.ForeignKey(
         "jobs.Application", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    job = models.ForeignKey(
+        "jobs.Job",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        help_text="The job the candidate is applying for in this chat",
+    )
+    token_hash = models.CharField(
+        max_length=64, blank=True, help_text="Web widget: hash of the session token"
+    )
+    wa_id = EncryptedTextField(blank=True, default="", help_text="WhatsApp number (E.164)")
     wa_id_hash = models.CharField(
         max_length=64, blank=True, db_index=True, help_text="Hash of the WhatsApp number"
     )

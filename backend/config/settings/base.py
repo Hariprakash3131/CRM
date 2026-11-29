@@ -152,6 +152,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "public_read": env("THROTTLE_PUBLIC_READ", "120/min"),
         "public_apply": env("THROTTLE_PUBLIC_APPLY", "10/hour"),
+        "public_chat": env("THROTTLE_PUBLIC_CHAT", "30/min"),
     },
 }
 
@@ -181,6 +182,8 @@ SPECTACULAR_SETTINGS = {
         "ScreeningDecisionEnum": "common.statuses.ScreeningDecision",
         "CandidateStatusEnum": "common.statuses.CandidateStatus",
         "ManualStatusEnum": "apps.candidates.serializers.MANUAL_STATUSES",
+        "ChatChannelEnum": "apps.chatbot.models.ChatChannel",
+        "ChatStateEnum": "apps.chatbot.models.ChatState",
         "CvFlagReviewStatusEnum": "apps.candidates.serializers.CV_FLAG_REVIEW_STATUSES",
     },
 }
@@ -232,6 +235,12 @@ MSG91_AUTH_KEY = env("MSG91_AUTH_KEY")
 WHATSAPP_API_VERSION = env("WHATSAPP_API_VERSION", "v20.0")
 WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID")
 WHATSAPP_ACCESS_TOKEN = env("WHATSAPP_ACCESS_TOKEN")
+# Webhook (P6): GET verify token you type into the Meta app, and the app secret that signs POSTs.
+WHATSAPP_VERIFY_TOKEN = env("WHATSAPP_VERIFY_TOKEN")
+WHATSAPP_APP_SECRET = env("WHATSAPP_APP_SECRET")
+# Company that owns the platform number above (companies with their own number set it in
+# Integration kind=whatsapp: {"phone_number_id", "access_token"}).
+WHATSAPP_DEFAULT_COMPANY = env("WHATSAPP_DEFAULT_COMPANY")
 MARKETPLACE_WEBHOOK_SECRET = env("MARKETPLACE_WEBHOOK_SECRET")
 
 # --- Jobs / career page (apps.jobs) ----------------------------------------------

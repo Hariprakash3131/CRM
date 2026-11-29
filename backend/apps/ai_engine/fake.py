@@ -442,6 +442,11 @@ _TEXT = {
         "ta": "உங்கள் விண்ணப்ப நிலையை recruiter விரைவில் தெரிவிப்பார்.",
         "hi": "आपके आवेदन की स्थिति रिक्रूटर जल्द बताएंगे।",
     },
+    "booking": {
+        "en": "Let me check the interview slots for you.",
+        "ta": "உங்களுக்கான நேர்காணல் நேரங்களைப் பார்க்கிறேன்.",
+        "hi": "मैं आपके लिए इंटरव्यू स्लॉट देखता हूँ।",
+    },
     "done": {
         "en": "I have all your details. We will be in touch.",
         "ta": "உங்கள் விவரங்கள் அனைத்தும் கிடைத்தன. விரைவில் தொடர்பு கொள்வோம்.",
@@ -464,6 +469,15 @@ def chat_reply(inputs: dict) -> dict:
             "extracted": {},
             "handover": False,
             "reason": "Greeting; asked for the next detail.",
+        }
+    if re.search(r"\b(book|slot|reschedule)\b|interview time|நேரம்|स्लॉट", low):
+        return {
+            "reply": _TEXT["booking"][lang],
+            "intent": "slot_booking",
+            "confidence": 0.85,
+            "extracted": {},
+            "handover": False,
+            "reason": "Asked to book an interview slot.",
         }
     if re.search(r"status|நிலை|स्थिति", low):
         return {

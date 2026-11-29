@@ -177,6 +177,7 @@ class CandidateProject(CompanyScopedModel):
     description = models.TextField(blank=True)
     tech = models.JSONField(default=list, blank=True)
     url = models.URLField(blank=True)
+    source = models.CharField(max_length=10, choices=SkillSource.choices, default=SkillSource.CV)
 
     class Meta:
         db_table = "candidate_projects"
