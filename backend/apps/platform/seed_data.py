@@ -277,6 +277,17 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
         ),
     },
     {
+        "code": "round2_invite",
+        "channel": "email",
+        "subject": "Round 2 for {{ job_title }}: {{ title }}",
+        "body": (
+            "Hello {{ name }},\n\nCongratulations on passing Round 1. Your Round 2 test "
+            "({{ title }}, {{ duration }} minutes) is ready in the candidate portal: "
+            "{{ portal_url }}\n\nThe code runs in your browser; copy / paste and tab switches "
+            "are recorded.\n"
+        ),
+    },
+    {
         "code": "interview_scheduled",
         "channel": "email",
         "subject": "Your {{ round }} is scheduled: {{ when }}",

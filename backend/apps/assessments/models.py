@@ -55,6 +55,11 @@ class CodingProblem(CompanyScopedModel):
     max_score = models.PositiveSmallIntegerField(default=100)
     time_limit_s = models.DecimalField(max_digits=4, decimal_places=1, default=2)
     memory_limit_kb = models.PositiveIntegerField(default=128000)
+    rubric = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Expected points for AI-scored tasks (real-time, project)",
+    )
 
     class Meta:
         db_table = "coding_problems"
@@ -62,6 +67,8 @@ class CodingProblem(CompanyScopedModel):
 
 
 class TestCase(CompanyScopedModel):
+    __test__ = False  # not a pytest test class
+
     problem = models.ForeignKey(CodingProblem, on_delete=models.CASCADE, related_name="test_cases")
     input = models.TextField(blank=True)
     expected_output = models.TextField()
@@ -99,6 +106,21 @@ class AssessmentAttempt(CompanyScopedModel):
     score = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     passed = models.BooleanField(null=True, blank=True)
+    review_status = models.CharField(
+        max_length=12,
+        choices=[
+            ("not_required", "Not required"),
+            ("pending", "Pending review"),
+            ("pass", "Passed by reviewer"),
+            ("fail", "Failed by reviewer"),
+        ],
+        default="not_required",
+    )
+    reviewed_by = models.ForeignKey(
+        "platform.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    review_reason = models.TextField(blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "assessment_attempts"
@@ -130,6 +152,10 @@ class Submission(CompanyScopedModel):
     results = models.JSONField(default=list, blank=True)
     judge0_tokens = models.JSONField(default=list, blank=True)
     error = models.TextField(blank=True)
+    file_path = models.CharField(max_length=500, blank=True, help_text="Project task upload")
+    ai_result = models.ForeignKey(
+        "ai_engine.AIResult", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
 
     class Meta:
         db_table = "submissions"

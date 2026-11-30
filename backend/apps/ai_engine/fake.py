@@ -551,6 +551,32 @@ def hire_confidence(inputs: dict) -> dict:
     }
 
 
+def evaluate_round2(inputs: dict) -> dict:
+    tasks = inputs.get("tasks") or []
+    strengths, risks, evidence = [], [], []
+    for t in tasks:
+        pct = 100 * float(t.get("score") or 0) / float(t.get("max_score") or 100)
+        label = f"{t.get('title', 'Task')} ({t.get('kind', 'coding')})"
+        if t.get("tests_total"):
+            label += f": {t.get('tests_passed', 0)}/{t['tests_total']} test cases"
+        (strengths if pct >= 60 else risks).append(f"{label}, {pct:.0f}%")
+        lines = [ln.strip() for ln in str(t.get("submission") or "").splitlines() if ln.strip()]
+        if lines and len(evidence) < 5:
+            evidence.append(max(lines[:30], key=len)[:200])
+    if not evidence:
+        evidence = ["No code or answer was submitted."]
+    done = sum(1 for t in tasks if t.get("submission"))
+    return {
+        "summary": f"Completed {done} of {len(tasks)} tasks. "
+        + ("Strong on: " + "; ".join(strengths) + ". " if strengths else "")
+        + ("Needs review: " + "; ".join(risks) + "." if risks else ""),
+        "strengths": strengths,
+        "risks": risks,
+        "reason": "Evaluation based on the automatic test results and the submitted work.",
+        "evidence": evidence,
+    }
+
+
 FUNCTIONS = {
     "parse_resume": parse_resume,
     "match_job": match_job,
@@ -558,6 +584,7 @@ FUNCTIONS = {
     "score_answer": score_answer,
     "chat_reply": chat_reply,
     "hire_confidence": hire_confidence,
+    "evaluate_round2": evaluate_round2,
 }
 
 

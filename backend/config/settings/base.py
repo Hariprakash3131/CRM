@@ -185,6 +185,7 @@ SPECTACULAR_SETTINGS = {
         "ManualStatusEnum": "apps.candidates.serializers.MANUAL_STATUSES",
         "ChatChannelEnum": "apps.chatbot.models.ChatChannel",
         "ChatStateEnum": "apps.chatbot.models.ChatState",
+        "PassFailEnum": "apps.interviews.models.PassFail",
         "CvFlagReviewStatusEnum": "apps.candidates.serializers.CV_FLAG_REVIEW_STATUSES",
     },
 }
@@ -202,6 +203,10 @@ CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 # Later phases add reminders, retention and the daily summary.
 CELERY_BEAT_SCHEDULE: dict = {
+    "expire-overdue-round2": {
+        "task": "apps.assessments.tasks.expire_overdue_round2",
+        "schedule": 60.0,
+    },
     "interview-reminders": {
         "task": "apps.interviews.tasks.send_interview_reminders",
         "schedule": 300.0,
@@ -314,6 +319,12 @@ UPLOAD_MAX_BYTES = int(env("UPLOAD_MAX_BYTES", str(25 * 1024 * 1024)))  # 10-sec
 
 # --- External services (filled in by later phases) -------------------------
 JUDGE0_URL = env("JUDGE0_URL", "http://127.0.0.1:2358")
+JUDGE0_AUTH_TOKEN = env("JUDGE0_AUTH_TOKEN")
+# false = run without cgroups (Docker Desktop / WSL2 cgroup v2): Python, C, C++ only
+JUDGE0_CGROUPS = env_bool("JUDGE0_CGROUPS", False)
+JUDGE0_HTTP_TIMEOUT_S = float(env("JUDGE0_HTTP_TIMEOUT_S", "15"))
+JUDGE0_POLL_TIMEOUT_S = float(env("JUDGE0_POLL_TIMEOUT_S", "60"))
+PLAGIARISM_FLAG_AT = float(env("PLAGIARISM_FLAG_AT", "0.85"))
 
 LOGGING = {
     "version": 1,

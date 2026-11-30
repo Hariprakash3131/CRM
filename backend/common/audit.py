@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import json
+
+from django.core.serializers.json import DjangoJSONEncoder
 from django.forms.models import model_to_dict
 
 
 def _snapshot(instance, exclude: set[str]) -> dict:
     data = model_to_dict(instance)
-    return {k: v for k, v in data.items() if k not in exclude and not k.endswith("_hash")}
+    clean = {k: v for k, v in data.items() if k not in exclude and not k.endswith("_hash")}
+    return json.loads(json.dumps(clean, cls=DjangoJSONEncoder))  # Decimal, dates -> JSON-safe
 
 
 class AuditMixin:

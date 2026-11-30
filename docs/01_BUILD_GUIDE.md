@@ -458,6 +458,20 @@ candidate's recording consent; the transcript (all Q/A) is linked to the recordi
 CRUD `/assessments` · CRUD `/coding-problems` (+ test cases) · **portal**: POST `/portal/round2/{id}/start`
 · POST `/portal/submissions/run` · POST `/portal/submissions/submit` · POST `/portal/round2/{id}/events`
 · **staff**: GET `/round2/{id}/report` · GET `/submissions/{id}/plagiarism`.
+Also: GET `/assessments/languages`, POST `/round2/assign`, GET `/round2`, POST `/round2/{id}/review`,
+GET `/portal/round2`, GET `/portal/round2/{id}`, POST `/portal/round2/{id}/finish`,
+POST `/portal/round2/{id}/upload-url` (project files), GET `/portal/submissions/{id}` (poll).
+Notes (P9): portal calls use the candidate JWT. Run = visible cases (+ optional custom stdin), not
+scored; Submit = all cases incl. hidden, score = passed case weight / total weight × task max; the
+last Submit per task counts; hidden inputs/outputs never leave the server. Real-time and project
+tasks are scored by `ai.score_answer` against the task rubric. Round 2 % = Σ(task score / max ×
+task weight) / Σ weights; Pass ≥ assessment pass mark (60). The AI-written evaluation comes from
+`ai.evaluate_round2`. Flags: plagiarism (normalised-token 5-gram Jaccard ≥ PLAGIARISM_FLAG_AT, other
+candidates' final code, same task), ≥ 3 pastes, ≥ 5 tab switches, runner errors. Pass without
+flags → Round 2 passed; otherwise a recruiter decides (pass / fail + reason, audited). Judge0
+problems never score 0: the submission is marked error and the candidate submits again.
+Judge0 on Docker Desktop (cgroup v2) runs with per-process limits (JUDGE0_CGROUPS=false):
+Python, C, C++, SQL; JVM / Node languages need cgroups (JUDGE0_CGROUPS=true on a cgroup v1 host).
 
 ### M7 Hiring
 CRUD `/clients` · CRUD `/clients/{id}/users` · GET/POST `/job-requests` · POST `/job-requests/{id}/convert`

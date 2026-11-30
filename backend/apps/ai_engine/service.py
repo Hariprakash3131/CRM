@@ -44,6 +44,7 @@ PROMPT_VERSIONS = {
     "score_answer": "v1",
     "chat_reply": "v1",
     "hire_confidence": "v1",
+    "evaluate_round2": "v1",
 }
 COMPONENTS = ["skills", "experience", "projects", "qualification", "other"]
 
@@ -543,6 +544,26 @@ def chat_reply(
     if outcome.data["confidence"] < settings.AI_CHAT_HANDOVER_BELOW:
         outcome.data["handover"] = True
     return outcome
+
+
+def evaluate_round2(company, *, job_title: str, tasks: list[dict], obj=None) -> AIOutcome:
+    """Written evaluation of a Round 2 test (scores come from test cases; this explains them).
+    tasks: [{title, kind, score, max_score, tests_passed, tests_total, submission}]"""
+    clean = fairness.clean_value(tasks)
+    source = "\n".join(str(t.get("submission") or "") for t in clean)
+    evidence_ok = quoted_from(source)
+    return _run(
+        company,
+        "evaluate_round2",
+        {
+            "company": getattr(company, "name", "the company"),
+            "job_title": job_title or "the role",
+            "tasks_json": clean,
+        },
+        fake_inputs={"tasks": clean},
+        obj=obj,
+        check=lambda d: evidence_ok(d["evidence"]) if source.strip() else None,
+    )
 
 
 def hire_confidence(company, *, job, summary: dict, obj=None) -> AIOutcome:
