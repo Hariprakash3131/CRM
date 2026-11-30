@@ -19,6 +19,12 @@ export default function PortalHomePage({ portal }) {
             <span className="font-medium text-slate-800">My interviews</span>
           </Link>
         )}
+        {portal === 'candidate' && (
+          <Link to="/portal/round2" className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
+            <i className="bi bi-code-square text-xl text-indigo-600" aria-hidden="true" />
+            <span className="font-medium text-slate-800">Round 2 tests</span>
+          </Link>
+        )}
         <Link to={`${base}/notifications`} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
           <i className="bi bi-bell text-xl text-indigo-600" aria-hidden="true" />
           <span className="font-medium text-slate-800">Notifications</span>

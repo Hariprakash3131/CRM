@@ -18,6 +18,8 @@ const TONE = {
   confirmed: 'red', dismissed: 'gray',
   // interviews
   pending_slot: 'amber', scheduled: 'blue', rescheduled: 'blue', in_progress: 'amber', completed: 'green', cancelled: 'gray',
+  // round 2 / tests
+  not_started: 'gray', submitted: 'green', expired: 'gray',
 }
 
 export function statusLabel(status) {

@@ -23,6 +23,14 @@ import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
 import ApplyPage from './pages/careers/ApplyPage.jsx'
+import AssessmentDetailPage from './pages/round2/AssessmentDetailPage.jsx'
+import AssessmentLibraryPage from './pages/round2/AssessmentLibraryPage.jsx'
+import MyRound2Page from './pages/round2/MyRound2Page.jsx'
+import Round2HomePage from './pages/round2/Round2HomePage.jsx'
+import Round2Layout from './pages/round2/Round2Layout.jsx'
+import Round2ListPage from './pages/round2/Round2ListPage.jsx'
+import Round2ReportPage from './pages/round2/Round2ReportPage.jsx'
+import Round2TaskPage from './pages/round2/Round2TaskPage.jsx'
 import AvailabilityPage from './pages/interviews/AvailabilityPage.jsx'
 import InterviewCalendarPage from './pages/interviews/InterviewCalendarPage.jsx'
 import ScorecardPage from './pages/interviews/ScorecardPage.jsx'
@@ -132,6 +140,14 @@ export default function App() {
         <Route element={<RequirePermission anyOf="interviews.update" />}>
           <Route path="interviews/availability" element={<AvailabilityPage />} />
         </Route>
+        <Route element={<RequirePermission anyOf="aptitude.read" />}>
+          <Route path="assessments" element={<AssessmentLibraryPage />} />
+          <Route path="assessments/:id" element={<AssessmentDetailPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="interviews.read" />}>
+          <Route path="round2" element={<Round2ListPage />} />
+          <Route path="round2/:id/report" element={<Round2ReportPage />} />
+        </Route>
         <Route element={<RequirePermission anyOf="settings.read" />}>
           <Route path="settings/users" element={<UsersPage />} />
           <Route path="settings/company" element={<CompanySettingsPage />} />
@@ -160,6 +176,14 @@ export default function App() {
         <Route path="interviews" element={<MyInterviewsPage />} />
         <Route path="interviews/:id/slots" element={<SlotPickerPage />} />
         <Route path="ai-interview/:id" element={<AIInterviewPage />} />
+        <Route path="round2" element={<MyRound2Page />} />
+        <Route path="round2/:id" element={<Round2Layout />}>
+          <Route index element={<Round2HomePage />} />
+          <Route path="code/:task" element={<Round2TaskPage />} />
+          <Route path="debug/:task" element={<Round2TaskPage />} />
+          <Route path="problem/:task" element={<Round2TaskPage />} />
+          <Route path="project/:task" element={<Round2TaskPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

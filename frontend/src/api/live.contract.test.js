@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Contract check against the REAL API (skipped unless LIVE_API=1):
 //   LIVE_API=1 VITE_API_BASE_URL=http://localhost:8000/api/v1 npx vitest run src/api/live.contract.test.js
-// Signs in as the demo admin and calls every M1-M5 function the pages use.
+// Signs in as the demo admin and calls every M1-M6 function the pages use.
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const live = process.env.LIVE_API === '1'
@@ -319,4 +319,70 @@ describe.skipIf(!live)('live API contract (M5 scheduling + AI interview)', () =>
     await expect(itv.bookSlot(booked.id, slots[0]?.id || 1)).rejects.toMatchObject({ status: 409, code: 'not_waiting' })
     await expect(itv.listFreeSlots(999999)).rejects.toMatchObject({ status: 404 })
   })
+})
+
+// M6. The candidate part needs Judge0 running, a not-started Round 2 attempt and an email OTP:
+// LIVE_CANDIDATE_EMAIL, LIVE_CANDIDATE_OTP, LIVE_R2_ATTEMPT.
+describe.skipIf(!live)('live API contract (M6 Round 2)', () => {
+  let auth
+  let r2
+  beforeAll(async () => {
+    auth = await import('./auth.js')
+    r2 = await import('./round2.js')
+  })
+
+  it('staff: library, tasks with hidden cases, languages, attempts, report and plagiarism', async () => {
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+    const lib = await r2.listAssessments({ page_size: 100 })
+    let code = null
+    for (const a of lib.results.filter((x) => x.task_count > 0)) {
+      code = (await r2.listTasks(a.id)).results.find((t) => t.kind === 'coding')
+      if (code) break
+    }
+    expect(code.test_cases.some((c) => c.is_hidden)).toBe(true)
+    expect(typeof code.starter_code).toBe('object') // per language: { "71": "..." }
+    const langs = await r2.listLanguages()
+    expect(langs.map((l) => l.id)).toContain(71)
+    const attempts = await r2.listRound2({ page_size: 100 })
+    const done = attempts.results.find((a) => a.status === 'submitted')
+    const rep = await r2.getRound2Report(done.id)
+    expect(rep).toEqual(expect.objectContaining({ attempt: expect.any(Object), submissions: expect.any(Array), events: expect.any(Array) }))
+    if (rep.report) expect(rep.report.details).toEqual(expect.objectContaining({ tasks: expect.any(Array), evaluation: expect.any(Object) }))
+    const sub = rep.submissions.find((s) => s.language_id)
+    if (sub) expect(await r2.getPlagiarism(sub.id)).toEqual(expect.objectContaining({ results: expect.any(Array) }))
+    // a decision is refused when the attempt is not waiting for review (never try it on a pending one)
+    const settled = attempts.results.find((a) => a.status === 'submitted' && a.review_status !== 'pending')
+    await expect(r2.reviewRound2(settled.id, 'pass', 'contract check: must be refused')).rejects.toMatchObject({ status: 409, code: 'not_pending' })
+  }, 60000)
+
+  const email = process.env.LIVE_CANDIDATE_EMAIL
+  const otp = process.env.LIVE_CANDIDATE_OTP
+  const attemptId = Number(process.env.LIVE_R2_ATTEMPT)
+  it.skipIf(!email || !otp || !attemptId)('candidate: start, run on examples, submit with hidden cases, finish', async () => {
+    await auth.verifyOtp({ company: 'acme-demo', email, code: otp, userType: 'candidate' })
+    const step = async (name, fn) => {
+      try {
+        return await fn()
+      } catch (err) {
+        throw new Error(`${name}: ${err.status} ${err.code} ${err.message} ${JSON.stringify(err.fields)}`)
+      }
+    }
+    expect((await step('list', () => r2.listMyRound2())).results.map((a) => a.id)).toContain(attemptId)
+    let state = await r2.getMyRound2(attemptId)
+    if (state.status === 'not_started') state = await r2.startRound2(attemptId)
+    expect(state.status).toBe('in_progress')
+    const task = state.tasks.find((t) => t.kind === 'coding')
+    expect(task.examples.length).toBeGreaterThan(0)
+    expect(JSON.stringify(state.tasks)).not.toContain('is_hidden')
+    await step('event', () => r2.logEvent(attemptId, 'paste', { chars: 12, problem: task.id }))
+    const solution = task.languages.some((l) => l.id === 71) ? 71 : task.languages[0].id
+    const starter = (task.starter_code && task.starter_code[String(solution)]) || 'print(1)'
+    const run = await step('run', () => r2.runCode({ attempt: attemptId, problem: task.id, language_id: solution, code: starter }))
+    expect(run).toEqual(expect.objectContaining({ final: false, status: expect.stringMatching(/done|error/) }))
+    const submit = await step('submit', () => r2.submitTask({ attempt: attemptId, problem: task.id, language_id: solution, code: starter }))
+    expect(submit).toEqual(expect.objectContaining({ final: true, total: expect.any(Number) }))
+    expect(submit.results.filter((r) => r.hidden).every((r) => !('expected' in r) && !('input' in r))).toBe(true)
+    const done = await r2.finishRound2(attemptId)
+    expect(done.status).toBe('submitted')
+  }, 120000)
 })

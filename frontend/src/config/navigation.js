@@ -19,6 +19,8 @@ export const STAFF_NAV = [
     items: [
       { to: '/app/aptitude/tests', label: 'Tests', icon: 'bi-ui-checks', anyOf: ['aptitude.read'] },
       { to: '/app/aptitude/questions', label: 'Question bank', icon: 'bi-patch-question', anyOf: ['aptitude.read'] },
+      { to: '/app/assessments', label: 'Round 2 assessments', icon: 'bi-code-square', anyOf: ['aptitude.read'] },
+      { to: '/app/round2', label: 'Round 2 results', icon: 'bi-clipboard-check', anyOf: ['interviews.read'] },
       { to: '/app/aptitude/attempts', label: 'Attempts', icon: 'bi-clipboard-data', anyOf: ['proctoring.read'] },
       { to: '/app/proctoring/review', label: 'Proctoring review', icon: 'bi-camera-video', anyOf: ['proctoring.review'] },
     ],
