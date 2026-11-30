@@ -21,6 +21,14 @@ import RolesPage from './pages/settings/RolesPage.jsx'
 import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
+import ApplyPage from './pages/careers/ApplyPage.jsx'
+import CareerPage from './pages/careers/CareerPage.jsx'
+import PublicJobPage from './pages/careers/PublicJobPage.jsx'
+import BulkUploadPage from './pages/jobs/BulkUploadPage.jsx'
+import JobApprovalsPage from './pages/jobs/JobApprovalsPage.jsx'
+import JobDetailPage from './pages/jobs/JobDetailPage.jsx'
+import JobFormPage from './pages/jobs/JobFormPage.jsx'
+import JobListPage from './pages/jobs/JobListPage.jsx'
 
 function RootRedirect() {
   const { user, loading } = useAuth()
@@ -40,11 +48,30 @@ export default function App() {
         <Route path="/login" element={<StaffLoginPage />} />
         <Route path="/client/login" element={<OtpLoginPage portal="client" />} />
         <Route path="/portal/login" element={<OtpLoginPage portal="candidate" />} />
+        <Route path="/careers/:company" element={<CareerPage />} />
+        <Route path="/careers/:company/jobs/:slug" element={<PublicJobPage />} />
+        <Route path="/careers/:company/jobs/:slug/apply" element={<ApplyPage />} />
       </Route>
 
       <Route path="/app" element={<RequirePortal portal="staff"><AppLayout /></RequirePortal>}>
         <Route index element={<AppHomePage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route element={<RequirePermission anyOf="jobs.read" />}>
+          <Route path="jobs" element={<JobListPage />} />
+          <Route path="jobs/:id" element={<JobDetailPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="jobs.create" />}>
+          <Route path="jobs/new" element={<JobFormPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="jobs.update" />}>
+          <Route path="jobs/:id/edit" element={<JobFormPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="jobs.approve" />}>
+          <Route path="jobs/approvals" element={<JobApprovalsPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="candidates.create" />}>
+          <Route path="jobs/:id/bulk-upload" element={<BulkUploadPage />} />
+        </Route>
         <Route element={<RequirePermission anyOf="settings.read" />}>
           <Route path="settings/users" element={<UsersPage />} />
           <Route path="settings/company" element={<CompanySettingsPage />} />
