@@ -196,7 +196,7 @@ def test_cv_flag_review_needs_reason_and_is_audited(api, staff, screen_job, appl
 
 def test_candidate_screening_and_timeline_endpoints(api, staff, asha):
     hr = api(staff["hr"])
-    res = hr.get(f"/api/v1/candidates/{asha.candidate_id}/screening/").data
+    res = hr.get(f"/api/v1/candidates/{asha.candidate_id}/screening/").data["results"]
     assert res[0]["score"] >= 60 and res[0]["reason"] and res[0]["evidence"]
     assert res[0]["model"] == "fake-ai-v1" and res[0]["prompt_version"] == "match_job/v1"
     tl = hr.get(f"/api/v1/candidates/{asha.candidate_id}/timeline/").data["results"]

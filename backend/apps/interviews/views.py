@@ -24,6 +24,7 @@ from apps.interviews.services.booking import ScheduleError, SlotTaken
 from apps.platform.services.audit import log_event
 from common.audit import AuditMixin
 from common.exceptions import APIError
+from common.pagination import paged
 from common.permissions import IsCandidateUser
 from common.storage import download_url, upload_url
 from common.viewsets import BaseCompanyReadOnlyViewSet, BaseCompanyViewSet
@@ -300,7 +301,7 @@ class PortalInterviewListView(PortalInterviewMixin, APIView):
     @extend_schema(summary="My interviews", responses=s.InterviewSerializer(many=True))
     def get(self, request):
         qs = self.mine(request).order_by("-created_at")
-        return Response(s.InterviewSerializer(qs, many=True).data)
+        return paged(self, request, qs, lambda p: s.InterviewSerializer(p, many=True).data)
 
 
 @extend_schema(tags=["portal-interviews"])

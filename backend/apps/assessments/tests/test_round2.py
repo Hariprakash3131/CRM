@@ -174,7 +174,7 @@ def test_round2_code_runs_scored_by_test_cases_copy_flagged(
     app_b.refresh_from_db()
     assert app_b.status == "round1_passed"  # waits for a person
     assert Notification.objects.filter(kind="round2_review", user=staff["recruiter"]).exists()
-    pl = rec.get(f"/api/v1/submissions/{sub_b['id']}/plagiarism/").data
+    pl = rec.get(f"/api/v1/submissions/{sub_b['id']}/plagiarism/").data["results"]
     assert pl[0]["flagged"] and pl[0]["other_candidate"] == app_a.candidate_id
 
     url = f"/api/v1/round2/{att_b}/review/"

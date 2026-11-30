@@ -124,7 +124,10 @@ class AssessmentAttempt(CompanyScopedModel):
 
     class Meta:
         db_table = "assessment_attempts"
-        indexes = [models.Index(fields=["company", "status"], name="ix_asm_attempt_status")]
+        indexes = [
+            models.Index(fields=["company", "status"], name="ix_asm_attempt_status"),
+            models.Index(fields=["status", "deadline_at"], name="ix_asm_attempt_deadline"),
+        ]
 
 
 class SubmissionStatus(models.TextChoices):

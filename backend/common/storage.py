@@ -138,3 +138,28 @@ def check_local_token(token: str, op: str) -> dict:
     # per-URL lifetime
     signing.loads(token, salt=LOCAL_SALT, max_age=int(data.get("m", 10)) * 60)
     return data
+
+
+def delete_file(path: str) -> bool:
+    """Delete a stored file (retention, data deletion). True if something was deleted."""
+    if not path:
+        return False
+    if azure_configured():
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(
+            _azure_sas(path, "d", 5), method="DELETE", headers={"x-ms-version": SAS_VERSION}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15):  # noqa: S310 - Azure Blob URL
+                return True
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return False
+            raise
+    full = _local_path(path)
+    if full.exists():
+        full.unlink()
+        return True
+    return False

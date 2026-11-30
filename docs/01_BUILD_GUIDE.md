@@ -323,6 +323,21 @@ expired, ctc 🔒, breakup_json 🔒, joining_date, valid_until, accepted_at, ac
 · onboarding_documents (kind, path, status, reject_reason, verified_by_id) · joinings (status,
 joined_on).
 
+### Privacy & security (P12)
+**portal**: GET `/portal/data-requests` · POST `/portal/data-export` (zip emailed when ready) ·
+GET `/portal/data-requests/{id}/download` (audited) · POST `/portal/data-deletion` ·
+**staff**: GET `/data-requests` · POST `/data-requests/{id}/decide` `{approve, reason}`
+(candidates.delete; refusal needs a reason).
+Notes: deletion anonymises the person (identity, contact, files, recordings, clips, ID photos,
+chat text, interview transcripts, message bodies, profile rows) and keeps anonymous scores.
+Retention (beat 02:30): recordings, proctoring clips / screenshots and ID photos older than
+`retention.recording_days` are deleted and audit logged; scores and reports stay; exports are
+kept 7 days. Every API is rate limited (per user 600/min, per IP 60/min, auth endpoints 10/min);
+a staff email is locked for 15 min after 10 wrong passwords; OTP codes lock after 5 attempts.
+Security headers on every API response (CSP none, no framing, nosniff, no-store,
+Permissions-Policy, COOP). Every list endpoint is paginated; indexes start with company_id except
+the beat indexes that scan all companies.
+
 ### Analytics (`apps/analytics`) — reporting views (no PII, no individual salary)
 vw_job_funnel · vw_applications_daily · vw_screening_stats · vw_aptitude_stats · vw_interview_stats ·
 vw_offer_stats · vw_time_to_hire · vw_cost_per_hire · vw_source_quality · vw_recruiter_performance ·

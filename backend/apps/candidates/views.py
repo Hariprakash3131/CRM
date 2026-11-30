@@ -24,6 +24,7 @@ from apps.jobs.models import Application, Job
 from apps.platform.services.audit import log_event
 from common.audit import AuditMixin
 from common.exceptions import APIError
+from common.pagination import paged
 from common.viewsets import BaseCompanyReadOnlyViewSet, BaseCompanyViewSet
 
 MAX_COMPARE = 4
@@ -163,7 +164,12 @@ class CandidateViewSet(HiddenIdsMixin, AuditMixin, BaseCompanyViewSet):
         ).select_related("application__job", "ai_result", "overridden_by")
         if request.query_params.get("job"):
             qs = qs.filter(application__job_id=request.query_params["job"])
-        return Response(s.ScreeningResultSerializer(qs.order_by("-created_at"), many=True).data)
+        return paged(
+            self,
+            request,
+            qs.order_by("-created_at", "-id"),
+            lambda p: s.ScreeningResultSerializer(p, many=True).data,
+        )
 
     @extend_schema(
         summary="Screen again on the latest CV (queued)",

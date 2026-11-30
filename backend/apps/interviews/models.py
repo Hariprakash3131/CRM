@@ -102,6 +102,8 @@ class Interview(CompanyScopedModel):
             models.Index(fields=["company", "status", "scheduled_at"], name="ix_interview_status"),
             models.Index(fields=["company", "interviewer"], name="ix_interview_interviewer"),
             models.Index(fields=["company", "round"], name="ix_interview_round"),
+            # beat jobs (reminders, no-shows) scan all companies by status + time
+            models.Index(fields=["status", "scheduled_at"], name="ix_interview_beat"),
         ]
 
 

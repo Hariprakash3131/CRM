@@ -14,6 +14,7 @@ from apps.candidates.models import (
     CandidateProject,
     CandidateSkill,
     CvFlag,
+    DataRequest,
     ScreeningResult,
     TalentPoolEntry,
     TimelineEvent,
@@ -354,3 +355,33 @@ class TalentPoolSerializer(serializers.ModelSerializer):
 class CompareRowSerializer(serializers.Serializer):
     candidate = serializers.DictField()
     screening = serializers.DictField(allow_null=True)
+
+
+class DataRequestSerializer(serializers.ModelSerializer):
+    candidate_name = serializers.CharField(source="candidate.full_name", read_only=True)
+
+    class Meta:
+
+        model = DataRequest
+        fields = [
+            "id",
+            "candidate",
+            "candidate_name",
+            "kind",
+            "status",
+            "reason",
+            "handled_by",
+            "handled_reason",
+            "completed_at",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+
+class DeletionRequestSerializer(serializers.Serializer):
+    reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class DecisionSerializer(serializers.Serializer):
+    approve = serializers.BooleanField()
+    reason = serializers.CharField(required=False, allow_blank=True, default="")

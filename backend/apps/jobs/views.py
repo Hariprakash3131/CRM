@@ -225,7 +225,6 @@ class SourceViewSet(AuditMixin, BaseCompanyViewSet):
     queryset = Source.objects.all()
     serializer_class = s.SourceSerializer
     audit_object_type = "source"
-    pagination_class = None
 
     @property
     def module(self):

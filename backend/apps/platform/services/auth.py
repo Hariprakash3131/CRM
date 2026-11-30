@@ -38,7 +38,43 @@ def _active_company(slug: str | None) -> Company | None:
     return company
 
 
+def _fail_key(email: str, company_slug: str | None) -> str:
+    return f"login-fail:{company_slug or '-'}:{email_hash(email)}"
+
+
 def staff_login(*, email: str, password: str, company_slug: str | None, request=None) -> User:
+    """Password login. After LOGIN_MAX_FAILURES wrong passwords for the same email the account
+    is locked for LOGIN_LOCK_MINUTES (brute-force protection on top of the IP throttle)."""
+    from django.core.cache import cache
+
+    key = _fail_key(email, company_slug)
+    if cache.get(key, 0) >= settings.LOGIN_MAX_FAILURES:
+        raise APIError(
+            "login_locked",
+            f"Too many wrong passwords. Try again in {settings.LOGIN_LOCK_MINUTES} minutes.",
+            status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    try:
+        user = _staff_login(email=email, password=password, company_slug=company_slug)
+    except APIError as exc:
+        if exc.error_code == "invalid_credentials":
+            cache.add(key, 0, settings.LOGIN_LOCK_MINUTES * 60)
+            failures = cache.incr(key)
+            if failures >= settings.LOGIN_MAX_FAILURES:
+                log_event(
+                    company=_active_company(company_slug),
+                    action="auth.login_locked",
+                    object_type="login",
+                    object_id=email_hash(email)[:16],
+                    request=request,
+                )
+        raise
+    cache.delete(key)
+    log_event(company=user.company, actor=user, action="auth.login", obj=user, request=request)
+    return user
+
+
+def _staff_login(*, email: str, password: str, company_slug: str | None) -> User:
     users = User.objects.select_related("company").filter(
         email_hash=email_hash(email), user_type=UserType.STAFF, company__is_active=True
     )
@@ -59,7 +95,6 @@ def staff_login(*, email: str, password: str, company_slug: str | None, request=
         raise INVALID_LOGIN
     user.last_login = timezone.now()
     user.save(update_fields=["last_login"])
-    log_event(company=user.company, actor=user, action="auth.login", obj=user, request=request)
     return user
 
 
