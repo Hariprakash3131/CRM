@@ -1,0 +1,27 @@
+// Staff sidebar. `anyOf` = permissions from /auth/me; an item shows if the user has one of them.
+// Later modules add their items here (jobs, candidates, interviews, …).
+export const STAFF_NAV = [
+  { to: '/app', label: 'Home', icon: 'bi-house', end: true },
+  { to: '/app/notifications', label: 'Notifications', icon: 'bi-bell' },
+  {
+    section: 'Settings',
+    items: [
+      { to: '/app/settings/users', label: 'Users', icon: 'bi-people', anyOf: ['settings.read'] },
+      { to: '/app/settings/roles', label: 'Roles & permissions', icon: 'bi-shield-lock', anyOf: ['settings.update'] },
+      { to: '/app/settings/company', label: 'Company settings', icon: 'bi-sliders', anyOf: ['settings.read'] },
+      { to: '/app/settings/templates', label: 'Message templates', icon: 'bi-envelope', anyOf: ['messages.read'] },
+      { to: '/app/settings/integrations', label: 'Integrations', icon: 'bi-plug', anyOf: ['settings.update'] },
+      { to: '/app/settings/subscription', label: 'Subscription', icon: 'bi-credit-card', anyOf: ['settings.update'] },
+      { to: '/app/audit', label: 'Audit log', icon: 'bi-journal-text', anyOf: ['audit.read'] },
+    ],
+  },
+]
+
+export function visibleNav(nav, can) {
+  const ok = (item) => !item.anyOf || item.anyOf.some((code) => can(code))
+  return nav
+    .map((entry) =>
+      entry.section ? { ...entry, items: entry.items.filter(ok) } : ok(entry) ? entry : null,
+    )
+    .filter((entry) => entry && (!entry.section || entry.items.length))
+}
