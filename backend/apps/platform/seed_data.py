@@ -190,6 +190,7 @@ DEFAULT_SETTINGS: dict[str, object] = {
     "offer.reminder_day": 5,
     "retention.recording_days": 90,
     "clients.can_view_recordings": False,
+    "reports.daily_summary_roles": ["Management"],
 }
 
 # Default message templates (en). Teams translate / add ta, hi in the templates screen.
@@ -274,6 +275,23 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
             "Hello {{ name }},\n\nWell done! You passed the aptitude test for {{ job_title }}. "
             "Choose a time for your Round 1 AI interview at {{ portal_url }} or send "
             "'book a slot' to our WhatsApp assistant.\n"
+        ),
+    },
+    {
+        "code": "daily_summary",
+        "channel": "email",
+        "subject": "Hiring summary for {{ date }}",
+        "body": (
+            "Hello {{ name }},\n\nHiring at {{ company }} on {{ date }}:\n"
+            "- Open jobs: {{ open_jobs }}\n"
+            "- New applications: {{ applications_yesterday }} (last 7 days: "
+            "{{ applications_week }})\n"
+            "- Interviews today: {{ interviews_today }}\n"
+            "- Offers sent: {{ offers_sent }}, accepted: {{ offers_accepted }}\n"
+            "- Joinings: {{ joinings }}\n"
+            "- Integrity reviews waiting: {{ integrity_pending }}\n"
+            "- Average time to hire: {{ time_to_hire }} days\n\n"
+            "Full dashboard: {{ dashboard_url }}\n"
         ),
     },
     {
