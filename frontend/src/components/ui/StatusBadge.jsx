@@ -16,6 +16,8 @@ const TONE = {
   already_applied: 'gray', failed: 'red', parsed: 'green', pending: 'amber', parsing: 'amber', needs_ocr: 'amber',
   // cv flags
   confirmed: 'red', dismissed: 'gray',
+  // interviews
+  pending_slot: 'amber', scheduled: 'blue', rescheduled: 'blue', in_progress: 'amber', completed: 'green', cancelled: 'gray',
 }
 
 export function statusLabel(status) {

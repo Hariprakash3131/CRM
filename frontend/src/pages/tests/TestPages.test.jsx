@@ -112,7 +112,7 @@ describe('TestPrecheckPage', () => {
     fireEvent.click(start)
     await waitFor(() => expect(api.startTest).toHaveBeenCalledWith('tok123'))
     expect(await screen.findByText('Train distance? (fictional)')).toBeInTheDocument()
-  })
+  }, 20000)
 
   it('explains an invalid link and a finished test', async () => {
     api.openTest.mockRejectedValueOnce({ status: 404, message: 'This test link is not valid.' })

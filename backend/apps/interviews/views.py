@@ -3,7 +3,12 @@ candidate portal (slots, booking, AI interview) and the Azure Speech token."""
 
 from __future__ import annotations
 
+from datetime import datetime, time, timedelta
+
 from django.db.models import Q
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins
 from rest_framework.decorators import action
@@ -121,6 +126,15 @@ class SlotViewSet(mixins.DestroyModelMixin, BaseCompanyReadOnlyViewSet):
         OpenApiParameter("status", str, required=False),
         OpenApiParameter("round", str, required=False),
         OpenApiParameter("application", int, required=False),
+        OpenApiParameter(
+            "date_from",
+            OpenApiTypes.DATE,
+            required=False,
+            description="Scheduled on or after (IST)",
+        ),
+        OpenApiParameter(
+            "date_to", OpenApiTypes.DATE, required=False, description="Scheduled on or before (IST)"
+        ),
     ],
 )
 class InterviewViewSet(AuditMixin, mixins.CreateModelMixin, BaseCompanyReadOnlyViewSet):
@@ -148,6 +162,14 @@ class InterviewViewSet(AuditMixin, mixins.CreateModelMixin, BaseCompanyReadOnlyV
         for key in ("status", "round", "application"):
             if p.get(key):
                 qs = qs.filter(**{key: p[key]})
+        # calendar weeks: whole days in the company's time zone (IST)
+        for key, lookup, shift in (("date_from", "gte", 0), ("date_to", "lt", 1)):
+            if p.get(key):
+                day = parse_date(p[key])
+                if day is None:
+                    raise APIError("invalid_date", f"{key} must be YYYY-MM-DD.", 400)
+                edge = timezone.make_aware(datetime.combine(day + timedelta(days=shift), time.min))
+                qs = qs.filter(**{f"scheduled_at__{lookup}": edge})
         return qs
 
     @extend_schema(

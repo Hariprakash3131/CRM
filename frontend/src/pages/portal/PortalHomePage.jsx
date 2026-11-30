@@ -12,10 +12,18 @@ export default function PortalHomePage({ portal }) {
         title={`Hello, ${user?.full_name || ''}`}
         subtitle={portal === 'client' ? `${user?.company?.name} client portal` : `Your applications at ${user?.company?.name}`}
       />
-      <Link to={`${base}/notifications`} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
-        <i className="bi bi-bell text-xl text-indigo-600" aria-hidden="true" />
-        <span className="font-medium text-slate-800">Notifications</span>
-      </Link>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {portal === 'candidate' && (
+          <Link to="/portal/interviews" className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
+            <i className="bi bi-calendar-event text-xl text-indigo-600" aria-hidden="true" />
+            <span className="font-medium text-slate-800">My interviews</span>
+          </Link>
+        )}
+        <Link to={`${base}/notifications`} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
+          <i className="bi bi-bell text-xl text-indigo-600" aria-hidden="true" />
+          <span className="font-medium text-slate-800">Notifications</span>
+        </Link>
+      </div>
     </>
   )
 }

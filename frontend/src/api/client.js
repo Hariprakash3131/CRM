@@ -72,3 +72,11 @@ client.interceptors.response.use(
 )
 
 export default client
+
+// Storage links: dev storage answers with a path on the API host, production with a full SAS URL.
+export function absoluteUrl(url) {
+  if (!url || /^https?:\/\//.test(url)) return url
+  const base = client.defaults.baseURL || ''
+  const origin = /^https?:\/\//.test(base) ? new URL(base).origin : window.location.origin
+  return `${origin}${url}`
+}

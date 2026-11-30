@@ -510,3 +510,26 @@ def test_other_candidate_and_company_cannot_touch_interview(
     b = api(make_user(company_b, "HR Manager"))
     assert b.get("/api/v1/interviews/").data["results"] == []
     assert b.get(f"/api/v1/interviews/{itv.pk}/scorecard/").status_code == 404
+
+
+def test_calendar_date_filter_uses_ist_days(api, staff, passed):
+    """date_from / date_to select whole days in IST (the calendar asks for one week)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    _, _, itv = passed
+    ist = ZoneInfo("Asia/Kolkata")
+    # 00:30 IST on 10 Dec is still 9 Dec in UTC: it must count as 10 Dec
+    Interview.objects.filter(pk=itv.pk).update(
+        scheduled_at=datetime(2026, 12, 10, 0, 30, tzinfo=ist)
+    )
+    url = "/api/v1/interviews/"
+
+    def ids(**q):
+        return [r["id"] for r in api(staff["recruiter"]).get(url, q).data["results"]]
+
+    assert itv.pk in ids(date_from="2026-12-10", date_to="2026-12-10")
+    assert itv.pk not in ids(date_to="2026-12-09")
+    assert itv.pk not in ids(date_from="2026-12-11")
+    r = api(staff["recruiter"]).get(url, {"date_from": "10-12-2026"})
+    assert r.status_code == 400 and r.data["code"] == "invalid_date"

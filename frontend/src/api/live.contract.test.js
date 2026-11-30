@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Contract check against the REAL API (skipped unless LIVE_API=1):
 //   LIVE_API=1 VITE_API_BASE_URL=http://localhost:8000/api/v1 npx vitest run src/api/live.contract.test.js
-// Signs in as the demo admin and calls every M1-M4 function the pages use.
+// Signs in as the demo admin and calls every M1-M5 function the pages use.
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const live = process.env.LIVE_API === '1'
@@ -266,5 +266,57 @@ describe.skipIf(!live)('live API contract (M4 aptitude + proctoring)', () => {
     expect(done.status).toBe('submitted')
     const queue = await apt.listReviewQueue({ page_size: 100 })
     expect(queue.results.map((a) => a.id)).toContain(state.attempt_id)
+  })
+})
+
+// M5. The candidate part signs in with an email OTP: request it, read the code from the dev
+// outbox, then run with LIVE_CANDIDATE_EMAIL=<email> LIVE_CANDIDATE_OTP=<code>.
+describe.skipIf(!live)('live API contract (M5 scheduling + AI interview)', () => {
+  let auth
+  let itv
+  beforeAll(async () => {
+    auth = await import('./auth.js')
+    itv = await import('./interviews.js')
+  })
+
+  it('staff: calendar week, availability, slots, scorecard and an audited recording link', async () => {
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+    const week = await itv.listInterviews({ date_from: '2026-11-23', date_to: '2026-11-29', page_size: 100 })
+    expect(week.count).toBeGreaterThan(0)
+    week.results.forEach((i) => {
+      const d = new Date(i.scheduled_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+      expect(d >= '2026-11-23' && d <= '2026-11-29').toBe(true)
+    })
+    await expect(itv.listInterviews({ date_from: '23-11-2026' })).rejects.toMatchObject({ status: 400, code: 'invalid_date' })
+    const a = await itv.addAvailability({ start_at: '2027-01-05T04:30:00Z', end_at: '2027-01-05T07:30:00Z' })
+    expect((await itv.listAvailability({ page_size: 100 })).results.map((x) => x.id)).toContain(a.id)
+    await itv.removeAvailability(a.id)
+    expect((await itv.listSlots({ page_size: 5 })).results).toEqual(expect.any(Array))
+    const done = week.results.find((i) => i.status === 'completed' && i.kind === 'ai')
+    const card = await itv.getScorecard(done.id)
+    expect(card.scorecard).toEqual(expect.objectContaining({ total: expect.stringMatching(/^\d+(\.\d+)?$/), result: expect.stringMatching(/pass|fail/), weights: expect.any(Object) }))
+    expect(card.questions[0]).toEqual(expect.objectContaining({ text: expect.any(String), reason: expect.anything() }))
+    const withRec = week.results.filter((i) => i.status === 'completed' && i.kind === 'ai')
+    for (const i of withRec) {
+      const c = await itv.getScorecard(i.id)
+      if (c.recordings.length) {
+        const r = await itv.getRecording(c.recordings[0].id)
+        expect(r).toEqual(expect.objectContaining({ url: expect.any(String), expires_in: 300 }))
+        break
+      }
+    }
+  })
+
+  const email = process.env.LIVE_CANDIDATE_EMAIL
+  const otp = process.env.LIVE_CANDIDATE_OTP
+  it.skipIf(!email || !otp)('candidate: my interviews, free slots, and booking refused when not waiting', async () => {
+    await auth.verifyOtp({ company: 'acme-demo', email, code: otp, userType: 'candidate' })
+    const mine = await itv.listMyInterviews()
+    expect(mine.results.length).toBeGreaterThan(0)
+    const booked = mine.results.find((i) => ['scheduled', 'rescheduled'].includes(i.status))
+    const slots = await itv.listFreeSlots(booked.id)
+    expect(slots).toEqual(expect.any(Array))
+    await expect(itv.bookSlot(booked.id, slots[0]?.id || 1)).rejects.toMatchObject({ status: 409, code: 'not_waiting' })
+    await expect(itv.listFreeSlots(999999)).rejects.toMatchObject({ status: 404 })
   })
 })

@@ -1,5 +1,7 @@
 import axios from 'axios'
-import client from './client.js'
+import client, { absoluteUrl } from './client.js'
+
+export { absoluteUrl }
 
 // M4 Aptitude & proctoring API. Staff calls use the JWT client; the candidate test pages
 // use the invite token (no login): in the URL to open/precheck/consent/start, then in the
@@ -64,12 +66,4 @@ export const submitTest = (id, token) => post(`/portal/attempts/${id}/submit/`, 
 export async function uploadBlob(target, blob) {
   await axios({ method: target.method || 'PUT', url: absoluteUrl(target.url), data: blob, headers: target.headers || {} })
   return target.path
-}
-
-// Dev storage answers with a path on the API host; production gives a full SAS URL.
-export function absoluteUrl(url) {
-  if (!url || /^https?:\/\//.test(url)) return url
-  const base = client.defaults.baseURL || ''
-  const origin = /^https?:\/\//.test(base) ? new URL(base).origin : window.location.origin
-  return `${origin}${url}`
 }

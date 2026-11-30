@@ -23,6 +23,12 @@ import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
 import ApplyPage from './pages/careers/ApplyPage.jsx'
+import AvailabilityPage from './pages/interviews/AvailabilityPage.jsx'
+import InterviewCalendarPage from './pages/interviews/InterviewCalendarPage.jsx'
+import ScorecardPage from './pages/interviews/ScorecardPage.jsx'
+import AIInterviewPage from './pages/portal/AIInterviewPage.jsx'
+import MyInterviewsPage from './pages/portal/MyInterviewsPage.jsx'
+import SlotPickerPage from './pages/portal/SlotPickerPage.jsx'
 import AttemptListPage from './pages/aptitude/AttemptListPage.jsx'
 import AttemptReportPage from './pages/aptitude/AttemptReportPage.jsx'
 import QuestionBankPage from './pages/aptitude/QuestionBankPage.jsx'
@@ -119,6 +125,13 @@ export default function App() {
         <Route element={<RequirePermission anyOf="proctoring.review" />}>
           <Route path="proctoring/review" element={<AttemptListPage queue />} />
         </Route>
+        <Route element={<RequirePermission anyOf="interviews.read" />}>
+          <Route path="interviews" element={<InterviewCalendarPage />} />
+          <Route path="interviews/:id/scorecard" element={<ScorecardPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="interviews.update" />}>
+          <Route path="interviews/availability" element={<AvailabilityPage />} />
+        </Route>
         <Route element={<RequirePermission anyOf="settings.read" />}>
           <Route path="settings/users" element={<UsersPage />} />
           <Route path="settings/company" element={<CompanySettingsPage />} />
@@ -144,6 +157,9 @@ export default function App() {
       <Route path="/portal" element={<RequirePortal portal="candidate"><PortalLayout notificationsLink="/portal/notifications" /></RequirePortal>}>
         <Route index element={<PortalHomePage portal="candidate" />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="interviews" element={<MyInterviewsPage />} />
+        <Route path="interviews/:id/slots" element={<SlotPickerPage />} />
+        <Route path="ai-interview/:id" element={<AIInterviewPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
