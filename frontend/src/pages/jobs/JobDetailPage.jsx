@@ -33,6 +33,7 @@ function Fact({ label, children }) {
 }
 
 function Applications({ jobId }) {
+  const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const { data, loading, error, reload } = useAsync(() => listApplications({ job: jobId, page }), [jobId, page])
   const columns = [
@@ -48,7 +49,7 @@ function Applications({ jobId }) {
       {loading && <Spinner label="Loading applications" />}
       {error && <ErrorState error={error} onRetry={reload} />}
       {data && data.results.length === 0 && <EmptyState icon="bi-person-lines-fill" title="No applications yet" />}
-      {data && data.results.length > 0 && <DataTable columns={columns} rows={data.results} />}
+      {data && data.results.length > 0 && <DataTable columns={columns} rows={data.results} onRowClick={(a) => navigate(`/app/candidates/${a.candidate}`)} />}
       {data && <Pagination page={page} count={data.count} onPage={setPage} />}
     </section>
   )
@@ -96,6 +97,7 @@ export default function JobDetailPage() {
         actions={
           <>
             {has('edit') && <Button variant="secondary" icon="bi-pencil" onClick={() => navigate(`/app/jobs/${job.id}/edit`)}>Edit</Button>}
+            {has('board') && <Button variant="secondary" icon="bi-kanban" onClick={() => navigate(`/app/jobs/${job.id}/board`)}>Board</Button>}
             {has('bulk') && <Button variant="secondary" icon="bi-upload" onClick={() => navigate(`/app/jobs/${job.id}/bulk-upload`)}>Bulk CV upload</Button>}
             {has('submit') && <Button icon="bi-send" busy={busy} onClick={() => run(() => submitJob(job.id), 'Sent for approval')}>Send for approval</Button>}
             {has('approve') && <Button icon="bi-check-lg" onClick={() => setDialog('approve')}>Approve</Button>}

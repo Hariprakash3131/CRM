@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Contract check against the REAL API (skipped unless LIVE_API=1):
 //   LIVE_API=1 VITE_API_BASE_URL=http://localhost:8000/api/v1 npx vitest run src/api/live.contract.test.js
-// Signs in as the demo admin and calls every M1 and M2 function the pages use.
+// Signs in as the demo admin and calls every M1, M2 and M3 function the pages use.
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const live = process.env.LIVE_API === '1'
@@ -156,4 +156,60 @@ describe.skipIf(!live)('live API contract (M2 jobs + career page)', () => {
     expect(upload.items[0].status).toEqual(expect.stringMatching(/created|linked|already_applied|failed/))
     expect((await jobs.closeJob(job.id, 'cancelled', 'contract test')).status).toBe('closed')
   }, 60000)
+})
+
+describe.skipIf(!live)('live API contract (M3 candidates + screening)', () => {
+  let auth
+  let api
+  let cand
+  beforeAll(async () => {
+    auth = await import('./auth.js')
+    api = await import('./candidates.js')
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+  })
+
+  it('lists and filters candidates', async () => {
+    const list = await api.listCandidates({ skill: 'python', min_exp_months: 12 })
+    expect(list.results[0]).toEqual(expect.objectContaining({ id: expect.any(Number), full_name: expect.any(String), skills: expect.any(Array), blind: expect.any(Boolean) }))
+    cand = list.results[0]
+    expect((await api.listCandidates({ status: 'shortlisted' })).count).toEqual(expect.any(Number))
+  })
+
+  it('profile, timeline and AI screening with reason and evidence', async () => {
+    const c = await api.getCandidate(cand.id)
+    expect(c).toEqual(expect.objectContaining({ applications: expect.any(Array), skill_rows: expect.any(Array), files: expect.any(Array), in_talent_pool: expect.any(Boolean) }))
+    const tl = await api.getTimeline(cand.id, { page_size: 5 })
+    expect(tl.results[0]).toEqual(expect.objectContaining({ kind: expect.any(String), title: expect.any(String), created_at: expect.any(String) }))
+    const sc = (await api.getScreening(cand.id)).results[0]
+    expect(sc).toEqual(expect.objectContaining({ id: expect.any(Number), score: expect.any(Number), reason: expect.any(String), breakdown: expect.any(Object), weights: expect.any(Object) }))
+    expect(sc.evidence.length).toBeGreaterThan(0)
+  })
+
+  it('override and status change refuse an empty reason', async () => {
+    const sc = (await api.getScreening(cand.id)).results[0]
+    await expect(api.overrideScreening(sc.id, 'not_qualified', '')).rejects.toMatchObject({ status: 400 })
+    const app = (await api.getCandidate(cand.id)).applications[0]
+    await expect(api.changeStatus(cand.id, app.id, 'on_hold', '')).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('compare two candidates', async () => {
+    const two = (await api.listCandidates({ page_size: 2 })).results.map((c) => c.id)
+    const rows = await api.compareCandidates(two)
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toEqual(expect.objectContaining({ candidate: expect.objectContaining({ id: expect.any(Number) }) }))
+  })
+
+  it('talent pool add / list / remove and CV flags list', async () => {
+    const list = await api.listCandidates({ page_size: 50 })
+    let target = null
+    for (const c of list.results) {
+      if (!(await api.getCandidate(c.id)).in_talent_pool) { target = c; break }
+    }
+    const entry = await api.addToTalentPool(target.id, ['contract-test'], 'temporary')
+    expect((await api.listTalentPool({ tag: 'contract-test' })).results.map((e) => e.id)).toContain(entry.id)
+    await api.removeFromTalentPool(entry.id)
+    expect((await api.listTalentPool({ tag: 'contract-test' })).count).toBe(0)
+    const flags = await api.listCvFlags({ status: 'open' })
+    expect(flags).toEqual(expect.objectContaining({ count: expect.any(Number), results: expect.any(Array) }))
+  })
 })

@@ -8,6 +8,9 @@ export const STAFF_NAV = [
     items: [
       { to: '/app/jobs', label: 'Jobs', icon: 'bi-briefcase', anyOf: ['jobs.read'] },
       { to: '/app/jobs/approvals', label: 'Job approvals', icon: 'bi-check2-square', anyOf: ['jobs.approve'] },
+      { to: '/app/candidates', label: 'Candidates', icon: 'bi-people', anyOf: ['candidates.read'] },
+      { to: '/app/talent-pool', label: 'Talent pool', icon: 'bi-collection', anyOf: ['candidates.read'] },
+      { to: '/app/cv-flags', label: 'CV checks', icon: 'bi-shield-exclamation', anyOf: ['screening.override'] },
     ],
   },
   {

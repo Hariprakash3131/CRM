@@ -22,6 +22,12 @@ import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
 import ApplyPage from './pages/careers/ApplyPage.jsx'
+import CandidateListPage from './pages/candidates/CandidateListPage.jsx'
+import CandidateProfilePage from './pages/candidates/CandidateProfilePage.jsx'
+import ComparePage from './pages/candidates/ComparePage.jsx'
+import CvFlagsPage from './pages/candidates/CvFlagsPage.jsx'
+import ShortlistBoardPage from './pages/candidates/ShortlistBoardPage.jsx'
+import TalentPoolPage from './pages/candidates/TalentPoolPage.jsx'
 import CareerPage from './pages/careers/CareerPage.jsx'
 import PublicJobPage from './pages/careers/PublicJobPage.jsx'
 import BulkUploadPage from './pages/jobs/BulkUploadPage.jsx'
@@ -71,6 +77,18 @@ export default function App() {
         </Route>
         <Route element={<RequirePermission anyOf="candidates.create" />}>
           <Route path="jobs/:id/bulk-upload" element={<BulkUploadPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="candidates.read" />}>
+          <Route path="candidates" element={<CandidateListPage />} />
+          <Route path="candidates/compare" element={<ComparePage />} />
+          <Route path="candidates/:id" element={<CandidateProfilePage />} />
+          <Route path="talent-pool" element={<TalentPoolPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="candidates.update" />}>
+          <Route path="jobs/:id/board" element={<ShortlistBoardPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="screening.override" />}>
+          <Route path="cv-flags" element={<CvFlagsPage />} />
         </Route>
         <Route element={<RequirePermission anyOf="settings.read" />}>
           <Route path="settings/users" element={<UsersPage />} />

@@ -33,9 +33,9 @@ export const CLOSE_REASONS = [
 export const JOB_ACTIONS = {
   draft: [['edit', 'jobs.update'], ['submit', 'jobs.update'], ['close', 'jobs.update']],
   pending_approval: [['approve', 'jobs.approve'], ['reject', 'jobs.approve']],
-  open: [['edit', 'jobs.update'], ['hold', 'jobs.update'], ['close', 'jobs.update'], ['bulk', 'candidates.create']],
-  on_hold: [['edit', 'jobs.update'], ['reopen', 'jobs.update'], ['close', 'jobs.update']],
-  closed: [],
+  open: [['edit', 'jobs.update'], ['hold', 'jobs.update'], ['close', 'jobs.update'], ['bulk', 'candidates.create'], ['board', 'candidates.update']],
+  on_hold: [['edit', 'jobs.update'], ['reopen', 'jobs.update'], ['close', 'jobs.update'], ['board', 'candidates.update']],
+  closed: [['board', 'candidates.update']],
 }
 
 export const formatSalary = (min, max) => {

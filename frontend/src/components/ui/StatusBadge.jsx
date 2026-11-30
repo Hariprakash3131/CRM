@@ -13,7 +13,9 @@ const TONE = {
   no_show: 'red', under_integrity_review: 'amber',
   // bulk upload / generic
   queued: 'amber', processing: 'amber', done: 'green', created: 'green', linked: 'blue',
-  already_applied: 'gray', failed: 'red',
+  already_applied: 'gray', failed: 'red', parsed: 'green', pending: 'amber', parsing: 'amber', needs_ocr: 'amber',
+  // cv flags
+  confirmed: 'red', dismissed: 'gray',
 }
 
 export function statusLabel(status) {
