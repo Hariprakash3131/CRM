@@ -1,0 +1,21 @@
+import { Link } from 'react-router-dom'
+import useAuth from '../../auth/useAuth.js'
+import PageHeader from '../../components/ui/PageHeader.jsx'
+
+// Landing page of the client portal and the candidate portal; later modules add their sections.
+export default function PortalHomePage({ portal }) {
+  const { user } = useAuth()
+  const base = portal === 'client' ? '/client' : '/portal'
+  return (
+    <>
+      <PageHeader
+        title={`Hello, ${user?.full_name || ''}`}
+        subtitle={portal === 'client' ? `${user?.company?.name} client portal` : `Your applications at ${user?.company?.name}`}
+      />
+      <Link to={`${base}/notifications`} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
+        <i className="bi bi-bell text-xl text-indigo-600" aria-hidden="true" />
+        <span className="font-medium text-slate-800">Notifications</span>
+      </Link>
+    </>
+  )
+}

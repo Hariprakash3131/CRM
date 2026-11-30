@@ -638,3 +638,17 @@ def test_list_queries_do_not_grow_with_rows(api, acme, url, django_assert_max_nu
 def test_every_list_endpoint_is_paginated():
     for url, cls in staff_list_urls():
         assert getattr(cls, "pagination_class", None) is not None, url
+
+
+@override_settings(CORS_ALLOWED_ORIGINS=["http://localhost:5173"])
+def test_cors_preflight_allows_the_test_token_header(client):
+    """The candidate test pages send X-Test-Token from the browser; the preflight must allow it."""
+    res = client.options(
+        "/api/v1/portal/attempts/1/",
+        HTTP_ORIGIN="http://localhost:5173",
+        HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+        HTTP_ACCESS_CONTROL_REQUEST_HEADERS="x-test-token, content-type",
+    )
+    allowed = res.headers.get("Access-Control-Allow-Headers", "")
+    assert "x-test-token" in allowed
+    assert "authorization" in allowed

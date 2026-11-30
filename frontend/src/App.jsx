@@ -1,11 +1,151 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import useAuth from './auth/useAuth.js'
+import { PORTAL_HOME } from './auth/permissions.js'
+import AppLayout from './components/layout/AppLayout.jsx'
+import PortalLayout from './components/layout/PortalLayout.jsx'
+import PublicLayout from './components/layout/PublicLayout.jsx'
+import TestLayout from './components/layout/TestLayout.jsx'
+import RequirePermission from './components/guards/RequirePermission.jsx'
+import RequirePortal from './components/guards/RequirePortal.jsx'
+import Spinner from './components/ui/Spinner.jsx'
+import AppHomePage from './pages/app/AppHomePage.jsx'
+import AuditLogPage from './pages/AuditLogPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
+import OtpLoginPage from './pages/auth/OtpLoginPage.jsx'
+import StaffLoginPage from './pages/auth/StaffLoginPage.jsx'
+import PortalHomePage from './pages/portal/PortalHomePage.jsx'
+import CompanySettingsPage from './pages/settings/CompanySettingsPage.jsx'
+import IntegrationsPage from './pages/settings/IntegrationsPage.jsx'
+import RolesPage from './pages/settings/RolesPage.jsx'
+import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
+import TemplatesPage from './pages/settings/TemplatesPage.jsx'
+import UsersPage from './pages/settings/UsersPage.jsx'
+import ApplyPage from './pages/careers/ApplyPage.jsx'
+import AttemptListPage from './pages/aptitude/AttemptListPage.jsx'
+import AttemptReportPage from './pages/aptitude/AttemptReportPage.jsx'
+import QuestionBankPage from './pages/aptitude/QuestionBankPage.jsx'
+import TestBuilderPage from './pages/aptitude/TestBuilderPage.jsx'
+import TestListPage from './pages/aptitude/TestListPage.jsx'
+import TestPrecheckPage from './pages/tests/TestPrecheckPage.jsx'
+import TestRunPage from './pages/tests/TestRunPage.jsx'
+import CandidateListPage from './pages/candidates/CandidateListPage.jsx'
+import CandidateProfilePage from './pages/candidates/CandidateProfilePage.jsx'
+import ComparePage from './pages/candidates/ComparePage.jsx'
+import CvFlagsPage from './pages/candidates/CvFlagsPage.jsx'
+import ShortlistBoardPage from './pages/candidates/ShortlistBoardPage.jsx'
+import TalentPoolPage from './pages/candidates/TalentPoolPage.jsx'
+import CareerPage from './pages/careers/CareerPage.jsx'
+import PublicJobPage from './pages/careers/PublicJobPage.jsx'
+import BulkUploadPage from './pages/jobs/BulkUploadPage.jsx'
+import JobApprovalsPage from './pages/jobs/JobApprovalsPage.jsx'
+import JobDetailPage from './pages/jobs/JobDetailPage.jsx'
+import JobFormPage from './pages/jobs/JobFormPage.jsx'
+import JobListPage from './pages/jobs/JobListPage.jsx'
 
+function RootRedirect() {
+  const { user, loading } = useAuth()
+  if (loading) return <div className="p-6"><Spinner /></div>
+  return <Navigate to={user ? PORTAL_HOME[user.user_type] || '/login' : '/login'} replace />
+}
+
+// Route table (docs/04_FRONTEND_COLLECTION.md). Each staff route declares the permission it
+// needs; the guard only hides pages, the API checks every request.
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<RootRedirect />} />
+      <Route path="/status" element={<HomePage />} />
+
+      <Route element={<PublicLayout />}>
+        <Route path="/login" element={<StaffLoginPage />} />
+        <Route path="/client/login" element={<OtpLoginPage portal="client" />} />
+        <Route path="/portal/login" element={<OtpLoginPage portal="candidate" />} />
+        <Route path="/careers/:company" element={<CareerPage />} />
+        <Route path="/careers/:company/jobs/:slug" element={<PublicJobPage />} />
+        <Route path="/careers/:company/jobs/:slug/apply" element={<ApplyPage />} />
+      </Route>
+
+      {/* candidate test link: the invite token is the credential (no login) */}
+      <Route path="/portal/tests/:token" element={<TestLayout />}>
+        <Route index element={<TestPrecheckPage />} />
+        <Route path="run" element={<TestRunPage />} />
+      </Route>
+
+      <Route path="/app" element={<RequirePortal portal="staff"><AppLayout /></RequirePortal>}>
+        <Route index element={<AppHomePage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route element={<RequirePermission anyOf="jobs.read" />}>
+          <Route path="jobs" element={<JobListPage />} />
+          <Route path="jobs/:id" element={<JobDetailPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="jobs.create" />}>
+          <Route path="jobs/new" element={<JobFormPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="jobs.update" />}>
+          <Route path="jobs/:id/edit" element={<JobFormPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="jobs.approve" />}>
+          <Route path="jobs/approvals" element={<JobApprovalsPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="candidates.create" />}>
+          <Route path="jobs/:id/bulk-upload" element={<BulkUploadPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="candidates.read" />}>
+          <Route path="candidates" element={<CandidateListPage />} />
+          <Route path="candidates/compare" element={<ComparePage />} />
+          <Route path="candidates/:id" element={<CandidateProfilePage />} />
+          <Route path="talent-pool" element={<TalentPoolPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="candidates.update" />}>
+          <Route path="jobs/:id/board" element={<ShortlistBoardPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="screening.override" />}>
+          <Route path="cv-flags" element={<CvFlagsPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="aptitude.read" />}>
+          <Route path="aptitude/questions" element={<QuestionBankPage />} />
+          <Route path="aptitude/tests" element={<TestListPage />} />
+          <Route path="aptitude/tests/:id" element={<TestBuilderPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="aptitude.create" />}>
+          <Route path="aptitude/tests/new" element={<TestBuilderPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="proctoring.read" />}>
+          <Route path="aptitude/attempts" element={<AttemptListPage />} />
+          <Route path="aptitude/attempts/:id" element={<AttemptReportPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="proctoring.review" />}>
+          <Route path="proctoring/review" element={<AttemptListPage queue />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="settings.read" />}>
+          <Route path="settings/users" element={<UsersPage />} />
+          <Route path="settings/company" element={<CompanySettingsPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="settings.update" />}>
+          <Route path="settings/roles" element={<RolesPage />} />
+          <Route path="settings/integrations" element={<IntegrationsPage />} />
+          <Route path="settings/subscription" element={<SubscriptionPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="messages.read" />}>
+          <Route path="settings/templates" element={<TemplatesPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="audit.read" />}>
+          <Route path="audit" element={<AuditLogPage />} />
+        </Route>
+      </Route>
+
+      <Route path="/client" element={<RequirePortal portal="client"><PortalLayout notificationsLink="/client/notifications" /></RequirePortal>}>
+        <Route index element={<PortalHomePage portal="client" />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+      </Route>
+
+      <Route path="/portal" element={<RequirePortal portal="candidate"><PortalLayout notificationsLink="/portal/notifications" /></RequirePortal>}>
+        <Route index element={<PortalHomePage portal="candidate" />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+      </Route>
+
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
