@@ -84,7 +84,12 @@ class Interview(CompanyScopedModel):
     meeting_link = models.URLField(blank=True)
     reschedule_count = models.PositiveSmallIntegerField(default=0, help_text="Brief: max 1")
     no_show_count = models.PositiveSmallIntegerField(default=0)
-    reminder_sent_at = models.DateTimeField(null=True, blank=True)
+    reminder_sent_at = models.DateTimeField(null=True, blank=True, help_text="24-hour reminder")
+    reminder_1h_sent_at = models.DateTimeField(null=True, blank=True)
+    calendar_provider = models.CharField(
+        max_length=10, blank=True, help_text="outlook / google (event in the company calendar)"
+    )
+    calendar_event_id = models.CharField(max_length=255, blank=True)
     started_at = models.DateTimeField(null=True, blank=True)
     ended_at = models.DateTimeField(null=True, blank=True)
     result = models.CharField(max_length=4, choices=PassFail.choices, blank=True)
@@ -111,6 +116,7 @@ class AIInterviewQuestion(CompanyScopedModel):
     text = models.TextField()
     topic = models.CharField(max_length=80, blank=True)
     source = models.CharField(max_length=10, choices=Source.choices)
+    expected_points = models.JSONField(default=list, blank=True)
     parent = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.CASCADE, related_name="follow_ups"
     )

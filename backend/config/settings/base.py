@@ -185,6 +185,7 @@ SPECTACULAR_SETTINGS = {
         "ManualStatusEnum": "apps.candidates.serializers.MANUAL_STATUSES",
         "ChatChannelEnum": "apps.chatbot.models.ChatChannel",
         "ChatStateEnum": "apps.chatbot.models.ChatState",
+        "PassFailEnum": "apps.interviews.models.PassFail",
         "CvFlagReviewStatusEnum": "apps.candidates.serializers.CV_FLAG_REVIEW_STATUSES",
     },
 }
@@ -202,6 +203,18 @@ CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 # Later phases add reminders, retention and the daily summary.
 CELERY_BEAT_SCHEDULE: dict = {
+    "expire-overdue-round2": {
+        "task": "apps.assessments.tasks.expire_overdue_round2",
+        "schedule": 60.0,
+    },
+    "interview-reminders": {
+        "task": "apps.interviews.tasks.send_interview_reminders",
+        "schedule": 300.0,
+    },
+    "interview-no-shows": {
+        "task": "apps.interviews.tasks.detect_interview_no_shows",
+        "schedule": 300.0,
+    },
     "expire-overdue-test-attempts": {
         "task": "apps.aptitude.tasks.expire_overdue_attempts",
         "schedule": 60.0,
@@ -260,6 +273,19 @@ AZURE_DOC_INTELLIGENCE_KEY = env("AZURE_DOC_INTELLIGENCE_KEY")
 AZURE_DOC_INTELLIGENCE_API_VERSION = env("AZURE_DOC_INTELLIGENCE_API_VERSION", "2024-11-30")
 OCR_TIMEOUT_S = float(env("OCR_TIMEOUT_S", "60"))
 
+# --- Calendars (P8): Outlook via Microsoft Graph (app registration with Calendars.ReadWrite),
+# Google Calendar via a service account with domain-wide delegation. Per-company settings live in
+# integrations (kind outlook / google); these are the platform defaults. Empty = no sync.
+MS_GRAPH_TENANT_ID = env("MS_GRAPH_TENANT_ID")
+MS_GRAPH_CLIENT_ID = env("MS_GRAPH_CLIENT_ID")
+MS_GRAPH_CLIENT_SECRET = env("MS_GRAPH_CLIENT_SECRET")
+MS_GRAPH_ORGANIZER = env("MS_GRAPH_ORGANIZER")
+GOOGLE_CALENDAR_CREDENTIALS_JSON = env("GOOGLE_CALENDAR_CREDENTIALS_JSON")
+GOOGLE_CALENDAR_ID = env("GOOGLE_CALENDAR_ID")
+# Azure Speech (browser STT/TTS through short-lived tokens from /speech/token)
+AZURE_SPEECH_KEY = env("AZURE_SPEECH_KEY")
+AZURE_SPEECH_REGION = env("AZURE_SPEECH_REGION")
+
 # --- AI engine (apps/ai_engine/service.py is the only caller of Azure OpenAI) ----------
 # FAKE mode: deterministic rule-based outputs, no network. Default on until Azure keys exist.
 AI_FAKE_MODE = env_bool("AI_FAKE_MODE", True)
@@ -293,6 +319,12 @@ UPLOAD_MAX_BYTES = int(env("UPLOAD_MAX_BYTES", str(25 * 1024 * 1024)))  # 10-sec
 
 # --- External services (filled in by later phases) -------------------------
 JUDGE0_URL = env("JUDGE0_URL", "http://127.0.0.1:2358")
+JUDGE0_AUTH_TOKEN = env("JUDGE0_AUTH_TOKEN")
+# false = run without cgroups (Docker Desktop / WSL2 cgroup v2): Python, C, C++ only
+JUDGE0_CGROUPS = env_bool("JUDGE0_CGROUPS", False)
+JUDGE0_HTTP_TIMEOUT_S = float(env("JUDGE0_HTTP_TIMEOUT_S", "15"))
+JUDGE0_POLL_TIMEOUT_S = float(env("JUDGE0_POLL_TIMEOUT_S", "60"))
+PLAGIARISM_FLAG_AT = float(env("PLAGIARISM_FLAG_AT", "0.85"))
 
 LOGGING = {
     "version": 1,

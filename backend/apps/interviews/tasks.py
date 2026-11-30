@@ -1,5 +1,4 @@
-"""Interview tasks. P7 creates the Round 1 interview waiting for a slot; P8 adds calendar sync,
-reminders and the no-show rule."""
+"""Interview tasks (ids only through Redis)."""
 
 from __future__ import annotations
 
@@ -56,10 +55,66 @@ def create_round1(application_id: int) -> int | None:
                 context={
                     "name": app.candidate.full_name,
                     "job_title": app.job.title,
-                    "portal_url": f"{settings.CAREER_SITE_URL}/portal/interviews",
+                    "portal_url": f"{settings.CAREER_SITE_URL}/portal/interviews/{interview.pk}",
                 },
                 related=app,
             )
         except TemplateNotFound:
             log.warning("round1_pick_slot template missing for company %s", app.company_id)
     return interview.pk
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=60, acks_late=True)
+def sync_calendar(self, interview_id: int) -> str:
+    from apps.interviews.models import Interview
+    from apps.interviews.services import calendar
+
+    itv = Interview.objects.select_related(
+        "application__job__company", "application__candidate", "interviewer"
+    ).get(pk=interview_id)
+    if not itv.scheduled_at:
+        return "not_scheduled"
+    try:
+        result = calendar.upsert_event(itv)
+    except calendar.CalendarError as exc:
+        log.warning("calendar sync failed for interview %s: %s", interview_id, exc)
+        raise self.retry(exc=exc) from exc
+    if result is None:
+        return "no_calendar"
+    provider = calendar._config(itv.application.job.company)[0]
+    updates = {"calendar_event_id": result.event_id, "calendar_provider": provider}
+    if result.meeting_link and not itv.meeting_link:
+        updates["meeting_link"] = result.meeting_link
+    Interview.objects.filter(pk=itv.pk).update(**updates)
+    return "synced"
+
+
+@shared_task(acks_late=True)
+def delete_calendar_event(interview_id: int) -> str:
+    from apps.interviews.models import Interview
+    from apps.interviews.services import calendar
+
+    itv = Interview.objects.select_related("application__job__company").get(pk=interview_id)
+    if not itv.calendar_event_id:
+        return "none"
+    try:
+        calendar.delete_event(itv)
+    except calendar.CalendarError as exc:
+        log.warning("calendar delete failed for interview %s: %s", interview_id, exc)
+        return "failed"
+    Interview.objects.filter(pk=itv.pk).update(calendar_event_id="", calendar_provider="")
+    return "deleted"
+
+
+@shared_task
+def send_interview_reminders() -> dict:
+    from apps.interviews.services.booking import send_reminders
+
+    return send_reminders()
+
+
+@shared_task
+def detect_interview_no_shows() -> int:
+    from apps.interviews.services.booking import detect_no_shows
+
+    return detect_no_shows()

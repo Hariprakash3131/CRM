@@ -200,6 +200,17 @@ SCHEMAS: dict[str, dict] = {
             "reason": {"type": "string", "minLength": 3},
         },
     },
+    "evaluate_round2": {
+        "type": "object",
+        "required": ["summary", "strengths", "risks", "reason", "evidence"],
+        "properties": {
+            "summary": {"type": "string", "minLength": 10},
+            "strengths": STR_LIST,
+            "risks": STR_LIST,
+            "reason": REASON,
+            "evidence": EVIDENCE,
+        },
+    },
     "hire_confidence": {
         "type": "object",
         "required": ["score", "recommendation", "strengths", "risks", "reason", "evidence"],

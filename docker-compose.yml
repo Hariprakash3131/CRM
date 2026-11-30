@@ -104,7 +104,10 @@ services:
     image: judge0/judge0:1.13.1
     privileged: true
     command: ["./scripts/workers"]
-    environment: *judge0-env
+    # Two worker processes are enough for dev and keep memory low (default: one per CPU core).
+    environment:
+      <<: *judge0-env
+      COUNT: "2"
     depends_on:
       - judge0-db
       - judge0-redis

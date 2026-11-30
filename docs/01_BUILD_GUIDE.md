@@ -438,11 +438,40 @@ POST `/interviews/{id}/no-show` · GET `/interviews/{id}/scorecard` · GET `/rec
 **portal**: GET `/portal/slots` · POST `/portal/interviews/{id}/book` · POST `/portal/interviews/{id}/reschedule`
 · POST `/portal/ai-interview/{id}/start` · POST `/portal/ai-interview/{id}/answer` ·
 POST `/portal/ai-interview/{id}/finish` · GET `/speech/token`.
+Also: GET/DELETE `/slots`, POST `/slots/generate`, GET `/portal/interviews`, GET `/portal/ai-interview/{id}`
+(state + current question), POST `/portal/ai-interview/{id}/recording-url` and `/recording`.
+Notes (P8): portal calls use the candidate JWT (email OTP login). Booking moves Aptitude passed →
+Round 1 scheduled and sends the invitation (email + WhatsApp); a calendar event is created in the
+company calendar (Outlook Graph or Google, from integrations; none configured = no sync) and moved
+on reschedule. The candidate may reschedule `interviews.reschedule_limit` times (1); staff moves
+need a reason, are audited and do not use it. No-show: 1st miss → back to waiting for a slot +
+reminder; 2nd → interview No-show and application No-show (AI interviews detected by beat).
+Reminders 24 h and 1 h before. AI interview: join 10 min before to 15 min after; questions from
+`ai.generate_questions` (job + CV); each answer scored by `ai.score_answer`; a weak answer (< 60)
+gets one follow-up right after it (max 3); scorecard = average per dimension over the main
+questions (unanswered = 0, a follow-up can lift its question) × weights 35/25/20/10/10; Pass ≥ 60
+→ Round 1 passed; Fail notifies the recruiter (a person rejects). Recording upload only with the
+candidate's recording consent; the transcript (all Q/A) is linked to the recording; every
+`/recordings/{id}` view is audit logged.
 
 ### M6 Assessments
 CRUD `/assessments` · CRUD `/coding-problems` (+ test cases) · **portal**: POST `/portal/round2/{id}/start`
 · POST `/portal/submissions/run` · POST `/portal/submissions/submit` · POST `/portal/round2/{id}/events`
 · **staff**: GET `/round2/{id}/report` · GET `/submissions/{id}/plagiarism`.
+Also: GET `/assessments/languages`, POST `/round2/assign`, GET `/round2`, POST `/round2/{id}/review`,
+GET `/portal/round2`, GET `/portal/round2/{id}`, POST `/portal/round2/{id}/finish`,
+POST `/portal/round2/{id}/upload-url` (project files), GET `/portal/submissions/{id}` (poll).
+Notes (P9): portal calls use the candidate JWT. Run = visible cases (+ optional custom stdin), not
+scored; Submit = all cases incl. hidden, score = passed case weight / total weight × task max; the
+last Submit per task counts; hidden inputs/outputs never leave the server. Real-time and project
+tasks are scored by `ai.score_answer` against the task rubric. Round 2 % = Σ(task score / max ×
+task weight) / Σ weights; Pass ≥ assessment pass mark (60). The AI-written evaluation comes from
+`ai.evaluate_round2`. Flags: plagiarism (normalised-token 5-gram Jaccard ≥ PLAGIARISM_FLAG_AT, other
+candidates' final code, same task), ≥ 3 pastes, ≥ 5 tab switches, runner errors. Pass without
+flags → Round 2 passed; otherwise a recruiter decides (pass / fail + reason, audited). Judge0
+problems never score 0: the submission is marked error and the candidate submits again.
+Judge0 on Docker Desktop (cgroup v2) runs with per-process limits (JUDGE0_CGROUPS=false):
+Python, C, C++, SQL; JVM / Node languages need cgroups (JUDGE0_CGROUPS=true on a cgroup v1 host).
 
 ### M7 Hiring
 CRUD `/clients` · CRUD `/clients/{id}/users` · GET/POST `/job-requests` · POST `/job-requests/{id}/convert`

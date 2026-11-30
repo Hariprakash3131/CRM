@@ -277,6 +277,67 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
         ),
     },
     {
+        "code": "round2_invite",
+        "channel": "email",
+        "subject": "Round 2 for {{ job_title }}: {{ title }}",
+        "body": (
+            "Hello {{ name }},\n\nCongratulations on passing Round 1. Your Round 2 test "
+            "({{ title }}, {{ duration }} minutes) is ready in the candidate portal: "
+            "{{ portal_url }}\n\nThe code runs in your browser; copy / paste and tab switches "
+            "are recorded.\n"
+        ),
+    },
+    {
+        "code": "interview_scheduled",
+        "channel": "email",
+        "subject": "Your {{ round }} is scheduled: {{ when }}",
+        "body": (
+            "Hello {{ name }},\n\nYour {{ round }} for {{ job_title }} at {{ company }} is on "
+            "{{ when }}. Join here: {{ portal_url }} {{ meeting_link }}\n\nNeed another time? "
+            "You can reschedule once from the portal.\n"
+        ),
+    },
+    {
+        "code": "interview_scheduled",
+        "channel": "whatsapp",
+        "subject": "",
+        "body": "Hello {{ name }}, your {{ round }} for {{ job_title }} is on {{ when }}. "
+        "Join: {{ portal_url }}",
+    },
+    {
+        "code": "interview_reminder",
+        "channel": "email",
+        "subject": "Reminder: {{ round }} in {{ hours }} hour(s)",
+        "body": (
+            "Hello {{ name }},\n\nThis is a reminder of your {{ round }} for {{ job_title }} on "
+            "{{ when }}. Join here: {{ portal_url }} {{ meeting_link }}\n"
+        ),
+    },
+    {
+        "code": "interview_reminder",
+        "channel": "whatsapp",
+        "subject": "",
+        "body": "Reminder: your {{ round }} for {{ job_title }} starts {{ when }}. "
+        "Join: {{ portal_url }}",
+    },
+    {
+        "code": "interview_missed",
+        "channel": "email",
+        "subject": "We missed you at your {{ round }}",
+        "body": (
+            "Hello {{ name }},\n\nYou did not join your {{ round }} for {{ job_title }}. You can "
+            "pick one more slot here: {{ portal_url }}. If you miss the next one, we will close "
+            "your application.\n"
+        ),
+    },
+    {
+        "code": "interview_missed",
+        "channel": "whatsapp",
+        "subject": "",
+        "body": "Hello {{ name }}, you missed your {{ round }}. Pick one more slot: "
+        "{{ portal_url }}",
+    },
+    {
         # Chatbot replies on WhatsApp (inside the 24-hour customer-service window)
         "code": "chat_reply",
         "channel": "whatsapp",
