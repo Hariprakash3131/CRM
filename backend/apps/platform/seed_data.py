@@ -277,6 +277,44 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
         ),
     },
     {
+        "code": "offer_sent",
+        "channel": "email",
+        "subject": "Your offer from {{ company }}: {{ designation }}",
+        "body": (
+            "Hello {{ name }},\n\nCongratulations! {{ company }} is happy to offer you the role "
+            "of {{ designation }}. Read the offer letter and accept or decline it in the "
+            "candidate portal: {{ portal_url }}\n\nThe offer is valid until {{ valid_until }}. "
+            "You will accept it with a one-time code sent to this email.\n"
+        ),
+    },
+    {
+        "code": "offer_reminder",
+        "channel": "email",
+        "subject": "Reminder: your offer is valid until {{ valid_until }}",
+        "body": (
+            "Hello {{ name }},\n\nYour offer for {{ designation }} at {{ company }} is valid "
+            "until {{ valid_until }}. Please accept or decline it here: {{ portal_url }}\n"
+        ),
+    },
+    {
+        "code": "document_rejected",
+        "channel": "email",
+        "subject": "Please upload your {{ document }} again",
+        "body": (
+            "Hello {{ name }},\n\nWe could not accept your {{ document }}: {{ reason }}\n\n"
+            "Please upload it again in the candidate portal: {{ portal_url }}\n"
+        ),
+    },
+    {
+        "code": "joining_reminder",
+        "channel": "email",
+        "subject": "See you on {{ joining_date }}",
+        "body": (
+            "Hello {{ name }},\n\nThis is a reminder that you join {{ company }} as "
+            "{{ job_title }} on {{ joining_date }}. We look forward to welcoming you.\n"
+        ),
+    },
+    {
         "code": "round2_invite",
         "channel": "email",
         "subject": "Round 2 for {{ job_title }}: {{ title }}",

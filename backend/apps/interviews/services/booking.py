@@ -192,6 +192,11 @@ def book_slot(interview: Interview, slot_id: int, *, actor=None, via: str = "") 
     app = interview.application
     if interview.round == InterviewRound.ROUND1 and app.status == CandidateStatus.APTITUDE_PASSED:
         change_status(app, CandidateStatus.ROUND1_SCHEDULED, actor=actor)
+    if interview.round == InterviewRound.HR and app.status in (
+        CandidateStatus.ROUND2_PASSED,
+        CandidateStatus.CLIENT_APPROVED,
+    ):
+        change_status(app, CandidateStatus.HR_INTERVIEW, actor=actor)
     _event(
         interview,
         "interview_booked",

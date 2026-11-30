@@ -186,6 +186,10 @@ SPECTACULAR_SETTINGS = {
         "ChatChannelEnum": "apps.chatbot.models.ChatChannel",
         "ChatStateEnum": "apps.chatbot.models.ChatState",
         "PassFailEnum": "apps.interviews.models.PassFail",
+        "OfferStatusEnum": "common.statuses.OfferStatus",
+        "DocumentStatusEnum": "apps.hiring.models.DocumentStatus",
+        "JoiningStatusEnum": "apps.hiring.serializers.JOINING_STATUSES",
+        "JobRequestStatusEnum": "apps.hiring.serializers.JOB_REQUEST_STATUSES",
         "CvFlagReviewStatusEnum": "apps.candidates.serializers.CV_FLAG_REVIEW_STATUSES",
     },
 }
@@ -203,6 +207,14 @@ CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 # Later phases add reminders, retention and the daily summary.
 CELERY_BEAT_SCHEDULE: dict = {
+    "offer-clock": {
+        "task": "apps.hiring.tasks.offer_clock",
+        "schedule": 900.0,
+    },
+    "joining-reminders": {
+        "task": "apps.hiring.tasks.joining_reminders",
+        "schedule": 24 * 3600.0,
+    },
     "expire-overdue-round2": {
         "task": "apps.assessments.tasks.expire_overdue_round2",
         "schedule": 60.0,
