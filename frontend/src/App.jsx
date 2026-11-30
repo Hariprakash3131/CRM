@@ -4,6 +4,7 @@ import { PORTAL_HOME } from './auth/permissions.js'
 import AppLayout from './components/layout/AppLayout.jsx'
 import PortalLayout from './components/layout/PortalLayout.jsx'
 import PublicLayout from './components/layout/PublicLayout.jsx'
+import TestLayout from './components/layout/TestLayout.jsx'
 import RequirePermission from './components/guards/RequirePermission.jsx'
 import RequirePortal from './components/guards/RequirePortal.jsx'
 import Spinner from './components/ui/Spinner.jsx'
@@ -22,6 +23,13 @@ import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
 import ApplyPage from './pages/careers/ApplyPage.jsx'
+import AttemptListPage from './pages/aptitude/AttemptListPage.jsx'
+import AttemptReportPage from './pages/aptitude/AttemptReportPage.jsx'
+import QuestionBankPage from './pages/aptitude/QuestionBankPage.jsx'
+import TestBuilderPage from './pages/aptitude/TestBuilderPage.jsx'
+import TestListPage from './pages/aptitude/TestListPage.jsx'
+import TestPrecheckPage from './pages/tests/TestPrecheckPage.jsx'
+import TestRunPage from './pages/tests/TestRunPage.jsx'
 import CandidateListPage from './pages/candidates/CandidateListPage.jsx'
 import CandidateProfilePage from './pages/candidates/CandidateProfilePage.jsx'
 import ComparePage from './pages/candidates/ComparePage.jsx'
@@ -59,6 +67,12 @@ export default function App() {
         <Route path="/careers/:company/jobs/:slug/apply" element={<ApplyPage />} />
       </Route>
 
+      {/* candidate test link: the invite token is the credential (no login) */}
+      <Route path="/portal/tests/:token" element={<TestLayout />}>
+        <Route index element={<TestPrecheckPage />} />
+        <Route path="run" element={<TestRunPage />} />
+      </Route>
+
       <Route path="/app" element={<RequirePortal portal="staff"><AppLayout /></RequirePortal>}>
         <Route index element={<AppHomePage />} />
         <Route path="notifications" element={<NotificationsPage />} />
@@ -89,6 +103,21 @@ export default function App() {
         </Route>
         <Route element={<RequirePermission anyOf="screening.override" />}>
           <Route path="cv-flags" element={<CvFlagsPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="aptitude.read" />}>
+          <Route path="aptitude/questions" element={<QuestionBankPage />} />
+          <Route path="aptitude/tests" element={<TestListPage />} />
+          <Route path="aptitude/tests/:id" element={<TestBuilderPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="aptitude.create" />}>
+          <Route path="aptitude/tests/new" element={<TestBuilderPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="proctoring.read" />}>
+          <Route path="aptitude/attempts" element={<AttemptListPage />} />
+          <Route path="aptitude/attempts/:id" element={<AttemptReportPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="proctoring.review" />}>
+          <Route path="proctoring/review" element={<AttemptListPage queue />} />
         </Route>
         <Route element={<RequirePermission anyOf="settings.read" />}>
           <Route path="settings/users" element={<UsersPage />} />

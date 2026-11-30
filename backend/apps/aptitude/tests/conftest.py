@@ -84,7 +84,8 @@ def token_from_email(application) -> str:
         .order_by("-id")
         .first()
     )
-    return re.search(r"/test/([\w-]+)", log.body).group(1)
+    # the emailed link must open the frontend route /portal/tests/:token
+    return re.search(r"/portal/tests/([\w-]+)", log.body).group(1)
 
 
 class Taker:

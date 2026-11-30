@@ -31,3 +31,6 @@ Thumbs.db
 
 # Internal brief: keep local only (repo is public)
 docs/brief.*
+
+# MediaPipe WASM + models, prepared by frontend/scripts/copy-mediapipe.mjs
+frontend/public/mediapipe/

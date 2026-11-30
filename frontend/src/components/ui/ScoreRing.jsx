@@ -8,7 +8,7 @@ export default function ScoreRing({ score, size = 72, label = 'Match' }) {
     <div className="flex flex-col items-center gap-1" role="img" aria-label={`${label} ${value == null ? 'not scored' : `${Math.round(value)} out of 100`}`}>
       <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
         <circle cx="18" cy="18" r={r} fill="none" stroke="#e2e8f0" strokeWidth="3.2" />
-        {value != null && (
+        {value > 0 && (
           <circle cx="18" cy="18" r={r} fill="none" stroke={stroke} strokeWidth="3.2" strokeLinecap="round"
             strokeDasharray={`${value} ${100 - value}`} strokeDashoffset="25" />
         )}

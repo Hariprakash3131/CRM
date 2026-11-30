@@ -5,6 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from celery.schedules import crontab
+from corsheaders.defaults import default_headers
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -219,6 +220,9 @@ SPECTACULAR_SETTINGS = {
 
 # --- CORS -----------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
+# The candidate test pages send the invite token in X-Test-Token (no login), so the browser's
+# preflight must allow it next to the default headers.
+CORS_ALLOW_HEADERS = (*default_headers, "x-test-token")
 
 # --- Celery ---------------------------------------------------------------
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL)

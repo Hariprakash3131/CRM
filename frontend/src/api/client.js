@@ -43,6 +43,7 @@ export function toApiError(error) {
       body.message ||
       (res ? 'Something went wrong. Please try again.' : 'Cannot reach the server.'),
     fields: body.fields || {},
+    raw: body,
   }
 }
 

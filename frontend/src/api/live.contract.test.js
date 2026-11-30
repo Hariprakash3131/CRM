@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Contract check against the REAL API (skipped unless LIVE_API=1):
 //   LIVE_API=1 VITE_API_BASE_URL=http://localhost:8000/api/v1 npx vitest run src/api/live.contract.test.js
-// Signs in as the demo admin and calls every M1, M2 and M3 function the pages use.
+// Signs in as the demo admin and calls every M1-M4 function the pages use.
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const live = process.env.LIVE_API === '1'
@@ -211,5 +211,60 @@ describe.skipIf(!live)('live API contract (M3 candidates + screening)', () => {
     expect((await api.listTalentPool({ tag: 'contract-test' })).count).toBe(0)
     const flags = await api.listCvFlags({ status: 'open' })
     expect(flags).toEqual(expect.objectContaining({ count: expect.any(Number), results: expect.any(Array) }))
+  })
+})
+
+// M4. The candidate part needs a real test link: invite a shortlisted (fictional) candidate,
+// take the token from the dev outbox, then run with LIVE_TEST_TOKEN=<token>.
+describe.skipIf(!live)('live API contract (M4 aptitude + proctoring)', () => {
+  let auth
+  let apt
+  const token = process.env.LIVE_TEST_TOKEN
+  beforeAll(async () => {
+    auth = await import('./auth.js')
+    apt = await import('./aptitude.js')
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+  })
+
+  it('question bank, tests, attempts, report and review queue', async () => {
+    const qs = await apt.listQuestions({ difficulty: 'easy' })
+    expect(qs.results[0]).toEqual(expect.objectContaining({ id: expect.any(Number), kind: expect.any(String), options: expect.any(Array) }))
+    const q = await apt.createQuestion({ topic: 'contract-test', difficulty: 'easy', kind: 'numeric', text: 'Fictional: 6 x 7?', options: [], answer: { value: 42, tolerance: 0 }, marks: 1, explanation: '', is_active: false })
+    await apt.deleteQuestion(q.id)
+    const tests = await apt.listTests()
+    expect(tests.results[0]).toEqual(expect.objectContaining({ counts_by_difficulty: expect.any(Object), pass_percent: expect.any(Number) }))
+    const attempts = await apt.listAttempts({ page_size: 5 })
+    const report = await apt.getAttemptReport(attempts.results[0].id)
+    expect(report).toEqual(expect.objectContaining({ integrity_score: expect.any(Number), violations: expect.any(Array), questions: expect.any(Array), counts: expect.any(Object) }))
+    expect((await apt.listReviewQueue()).results.every((a) => a.review_status === 'pending')).toBe(true)
+    await expect(apt.reviewAttempt(attempts.results[0].id, 'valid', '')).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('an invalid test link is refused', async () => {
+    await expect(apt.openTest('not-a-real-token')).rejects.toMatchObject({ status: expect.any(Number) })
+  })
+
+  it.skipIf(!token)('candidate flow: precheck, consent, start, answer, violation, submit', async () => {
+    let state = await apt.openTest(token)
+    expect(state.status).toMatch(/not_started|precheck/)
+    await expect(apt.startTest(token)).rejects.toMatchObject({ status: 409 })
+    const target = await apt.getUploadUrl(state.attempt_id, token, 'id_photo', 'image/jpeg')
+    const path = await apt.uploadBlob(target, new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' }))
+    state = await apt.sendPrecheck(token, { camera: true, microphone: true, screen_share: true, fullscreen: true, id_photo_path: path, id_match_score: 0.9 })
+    expect(state.precheck_passed).toBe(true)
+    state = await apt.sendConsent(token, true, true)
+    expect(state.consent_given).toBe(true)
+    state = await apt.startTest(token)
+    expect(state.status).toBe('in_progress')
+    expect(state.seconds_left).toBeGreaterThan(0)
+    expect(state.questions[0]).not.toHaveProperty('answer')
+    const q = state.questions[0]
+    expect(await apt.saveAnswer(state.attempt_id, token, q.id, q.kind === 'numeric' ? 1 : 0, 1500)).toEqual({ saved: true })
+    const v = await apt.reportViolation(state.attempt_id, token, 'tab_switch', { via: 'contract-test' })
+    expect(v).toEqual(expect.objectContaining({ action: 'warning', strikes: 1, status: 'in_progress' }))
+    const done = await apt.submitTest(state.attempt_id, token)
+    expect(done.status).toBe('submitted')
+    const queue = await apt.listReviewQueue({ page_size: 100 })
+    expect(queue.results.map((a) => a.id)).toContain(state.attempt_id)
   })
 })

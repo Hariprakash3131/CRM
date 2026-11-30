@@ -141,7 +141,7 @@ def invite(test, application, *, actor=None) -> tuple[TestInvite, str]:
         "job_title": application.job.title,
         "test_name": test.name,
         "duration": test.duration_min,
-        "link": f"{settings.CAREER_SITE_URL}/test/{token}",
+        "link": f"{settings.CAREER_SITE_URL}/portal/tests/{token}",
         "expires": timezone.localtime(expires).strftime("%d %b %Y, %I:%M %p"),
     }
     channels = ["email"] + (["whatsapp"] if cand.phone else [])
