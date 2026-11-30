@@ -4,6 +4,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -106,6 +107,15 @@ DATABASES = {
         "TEST": {"NAME": "test_crm", "CHARSET": "utf8mb4", "COLLATION": "utf8mb4_0900_ai_ci"},
     }
 }
+# Dashboards read the vw_* reporting views as crm_report (CLAUDE.md rule 9): SELECT on the views
+# only, no base tables. apps.analytics uses this alias and nothing else.
+DATABASES["reporting"] = {
+    **DATABASES["default"],
+    "USER": env("REPORTING_DB_USERNAME", "crm_report"),
+    "PASSWORD": env("REPORTING_DB_PASSWORD", env("CRM_REPORT_PASSWORD")),
+    "CONN_MAX_AGE": 60,
+    "TEST": {"MIRROR": "default"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -207,6 +217,10 @@ CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 # Later phases add reminders, retention and the daily summary.
 CELERY_BEAT_SCHEDULE: dict = {
+    "daily-summary": {
+        "task": "apps.analytics.tasks.daily_summary",
+        "schedule": crontab(hour=int(env("DAILY_SUMMARY_HOUR", "8")), minute=0),
+    },
     "offer-clock": {
         "task": "apps.hiring.tasks.offer_clock",
         "schedule": 900.0,

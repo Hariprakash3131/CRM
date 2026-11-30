@@ -502,4 +502,15 @@ Withdrawn + next-best).
 ### Analytics
 GET `/reports/overview` · `/reports/funnel` · `/reports/time-to-hire` · `/reports/cost-per-hire` ·
 `/reports/sources` · `/reports/recruiters` · `/reports/integrity` · `/reports/forecast` ·
-GET `/reports/{name}/export?format=xlsx|pdf` — filters: `date_from, date_to, job, recruiter, client, source`.
+GET `/reports/{name}/export?file=xlsx|pdf` (name: overview, funnel, sources, recruiters; `file` not
+`format`, which DRF reserves) · GET `/reports/drop-off-risk` — filters: `date_from, date_to, job,
+recruiter, client, source`.
+Notes (P11): every number comes from the `vw_*` views through the `reporting` connection
+(MySQL `crm_report`: SELECT on views only — tests run as crm_report too). Dates are IST. Scope
+from `reports.read`: all; own → the recruiter's applications; assigned → the client's jobs.
+Exports are audit logged; Excel is written with the standard library (no extra package), PDF with
+WeasyPrint. Forecast: median past days-to-hire (≥ 3 hires) added to each open job's publish
+date. Drop-off risk: days in the current stage ÷ the expected days for that stage (≥ 2 high,
+≥ 1 medium). Daily summary email at DAILY_SUMMARY_HOUR (8) to the roles in
+`reports.daily_summary_roles` (Management). A reconciliation test recomputes every number from
+the base tables on the seed, with each filter.
