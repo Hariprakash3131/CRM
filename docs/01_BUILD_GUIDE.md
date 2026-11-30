@@ -482,6 +482,22 @@ POST `/joinings/{id}` · **client**: GET `/client/jobs` · POST `/client/jobs/{i
 GET `/client/candidates` · POST `/client/candidates/{id}/decision` · GET `/client/offers` ·
 **portal**: GET `/portal/offers` · POST `/portal/offers/{id}/accept` (OTP) ·
 POST `/portal/offers/{id}/decline` · POST `/portal/onboarding/documents`.
+Also: POST `/job-requests/{id}/convert`, GET/POST `/client/job-requests`, GET `/client/candidates/{share_id}`,
+POST `/interviews/{id}/meeting-link` (Teams / Meet), POST `/offers/{id}/submit|withdraw`,
+GET `/offers/{id}/next-best`, GET `/offers/{id}/pdf`, GET `/onboarding/documents/{id}/file` (audited),
+GET/POST `/joinings/{id}`, POST `/portal/offers/{id}/code` (email OTP), GET `/portal/offers/{id}`,
+POST `/portal/onboarding/documents/{id}/upload-url`.
+Notes (P10): clients see only candidates shared with them (no contact details, no salary;
+blind mode respected) and decide approve / reject (comment) / comment; approval moves Round 2
+passed → Client approved. Booking an HR interview moves the application to HR interview.
+`change_status` refuses Selected — and Rejected / On hold at the HR stage — unless the latest HR
+feedback has that decision and a reason (≥ 10 characters). Hire Confidence = `ai.hire_confidence`
+over the round results, saved with a WeasyPrint PDF. Offers: draft → submit → approve
+(offers.approve) → send (PDF, valid `offer.validity_days` or the template's) → reminder from day
+`offer.reminder_day` → expired after the validity (application On hold + next-best) / accepted
+with the email OTP (time + IP saved; checklist of 8 documents + joining record) / declined with a
+reason (next-best). Joined needs every document verified; Not joined needs a reason (application
+Withdrawn + next-best).
 
 ### Analytics
 GET `/reports/overview` · `/reports/funnel` · `/reports/time-to-hire` · `/reports/cost-per-hire` ·

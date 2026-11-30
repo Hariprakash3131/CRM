@@ -27,6 +27,27 @@ class StatusChangeError(ValueError):
     pass
 
 
+HR_DECISIONS = {CandidateStatus.SELECTED, CandidateStatus.REJECTED, CandidateStatus.ON_HOLD}
+
+
+def _hr_guard(application, to_status: str) -> None:
+    """Brief §6.3: HR must enter feedback and a reason before Selected / Rejected / On hold
+    can be saved at the HR stage. Selected is only ever possible through HR feedback."""
+    at_hr_stage = application.status in (CandidateStatus.HR_INTERVIEW, CandidateStatus.ON_HOLD)
+    if to_status == CandidateStatus.SELECTED or (at_hr_stage and to_status in HR_DECISIONS):
+        from apps.hiring.models import HRFeedback
+
+        latest = (
+            HRFeedback.objects.filter(application_id=application.pk)
+            .order_by("-created_at", "-id")
+            .first()
+        )
+        if latest is None or latest.decision != to_status or not latest.reason.strip():
+            raise StatusChangeError(
+                "HR feedback with a reason is required before this decision (use /hr-feedback)."
+            )
+
+
 @transaction.atomic
 def change_status(
     application,
@@ -40,6 +61,7 @@ def change_status(
         raise StatusChangeError(f"Unknown status {to_status!r}")
     if to_status in REASON_REQUIRED and not reason.strip():
         raise StatusChangeError(f"A reason is required for {to_status}")
+    _hr_guard(application, to_status)
     when = at or timezone.now()
     from_status = application.status
     application.status = to_status

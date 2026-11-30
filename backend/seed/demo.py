@@ -573,6 +573,23 @@ class Seeder:
         recruiter = job.owner
         for step in steps:
             actor = None if step in ("applied", "profile_complete", "screened") else recruiter
+            hr_decision = step == "selected" or (
+                app.status in ("hr_interview", "on_hold") and step in ("rejected", "on_hold")
+            )
+            if hr_decision:  # brief §6.3: HR feedback with a reason comes first
+                HRFeedback.objects.create(
+                    company=company,
+                    application=app,
+                    decided_by=users["hr"],
+                    decision=step,
+                    reason=(
+                        "Clear communication, strong Round 2, fits the team."
+                        if step == "selected"
+                        else (reason or "Decision after the HR interview.")
+                    ),
+                    notes="Offer at the middle of the range." if step == "selected" else "",
+                )
+                actor = users["hr"]
             change_status(
                 app,
                 step,
@@ -622,14 +639,6 @@ class Seeder:
                 result="pass" if done else "",
             )
         if "selected" in reached:
-            HRFeedback.objects.create(
-                company=company,
-                application=app,
-                decided_by=users["hr"],
-                decision="selected",
-                reason="Clear communication, strong Round 2, fits the team.",
-                notes="Offer at the middle of the range.",
-            )
             score = Decimal(rng.randint(72, 91))
             report = HireConfidenceReport.objects.create(
                 company=company,

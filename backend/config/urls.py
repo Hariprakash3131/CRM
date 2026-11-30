@@ -16,6 +16,7 @@ api_v1 = [
     path("", include("apps.aptitude.urls")),
     path("", include("apps.interviews.urls")),
     path("", include("apps.assessments.urls")),
+    path("", include("apps.hiring.urls")),
     path("files/local/<str:token>/", LocalFileView.as_view(), name="local-file"),
 ]
 
