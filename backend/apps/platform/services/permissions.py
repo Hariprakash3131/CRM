@@ -55,3 +55,15 @@ def bump_users_with_role(role_id: int) -> int:
     """Call after a role's permissions change."""
     user_ids = UserRole.objects.filter(role_id=role_id).values_list("user_id", flat=True)
     return User.objects.filter(pk__in=list(user_ids)).update(perm_version=F("perm_version") + 1)
+
+
+def users_with_permission(company_id: int, module: str, action: str, scope: str = "all"):
+    """Active staff whose roles grant module.action with this scope (e.g. for notifications)."""
+
+    role_ids = RolePermission.objects.filter(
+        company_id=company_id, permission__module=module, permission__action=action, scope=scope
+    ).values_list("role_id", flat=True)
+    user_ids = UserRole.objects.filter(role_id__in=list(role_ids)).values_list("user_id", flat=True)
+    return User.objects.filter(
+        pk__in=list(user_ids), user_type="staff", is_active=True, is_platform_admin=False
+    ).order_by("id")

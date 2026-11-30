@@ -13,6 +13,7 @@ from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -68,6 +69,8 @@ def me_payload(user: User, company=None) -> dict:
 class LoginView(APIView):
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     @extend_schema(
         summary="Staff login (email + password)",
@@ -90,6 +93,8 @@ class LoginView(APIView):
 class RefreshView(APIView):
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     @extend_schema(
         summary="Rotate the refresh token",
@@ -153,6 +158,8 @@ class MeView(APIView):
 class OtpRequestView(APIView):
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     @extend_schema(
         summary="Portal login step 1: email a 6-digit code (client / candidate)",
@@ -176,6 +183,8 @@ class OtpRequestView(APIView):
 class OtpVerifyView(APIView):
     authentication_classes: list = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     @extend_schema(
         summary="Portal login step 2: verify the code, get tokens",
@@ -574,7 +583,6 @@ class PermissionViewSet(BaseCompanyReadOnlyViewSet):
     queryset = Permission.objects.all()
     serializer_class = s.PermissionSerializer
     module = "settings"
-    pagination_class = None
 
 
 # =========================================================================== messages

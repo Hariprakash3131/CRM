@@ -313,6 +313,13 @@ class DataRequest(CompanyScopedModel):
     file_path = models.CharField(max_length=500, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     note = models.TextField(blank=True)
+    reason = models.TextField(blank=True, help_text="Candidate's own words")
+    handled_by = models.ForeignKey(
+        USER, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    handled_reason = models.TextField(blank=True)
 
     class Meta:
         db_table = "data_requests"
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["company", "kind", "status"], name="ix_datareq_status")]

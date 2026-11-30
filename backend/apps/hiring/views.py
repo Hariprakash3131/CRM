@@ -38,6 +38,7 @@ from apps.jobs.services import jobs as job_service
 from apps.platform.services.audit import log_event
 from common.audit import AuditMixin
 from common.exceptions import APIError
+from common.pagination import paged
 from common.permissions import HasModulePermission, IsCandidateUser, IsClientUser, IsStaffUser
 from common.storage import download_url, upload_url
 from common.viewsets import BaseCompanyReadOnlyViewSet, BaseCompanyViewSet
@@ -546,10 +547,11 @@ class ClientJobsView(ClientMixin, APIView):
     @extend_schema(summary="My jobs", responses=JobSerializer(many=True))
     def get(self, request):
         jobs = Job.objects.filter(company_id=request.company.pk, client=self.client(request))
-        return Response(
-            JobSerializer(
-                jobs.select_related("company", "owner"), many=True, context={"request": request}
-            ).data
+        return paged(
+            self,
+            request,
+            jobs.select_related("company", "owner").order_by("-id"),
+            lambda p: JobSerializer(p, many=True, context={"request": request}).data,
         )
 
 
@@ -643,8 +645,11 @@ class ClientCandidatesView(ClientMixin, APIView):
             if not shares:
                 raise APIError("not_found", "Candidate not found.", 404)
         hidden = hidden_ids(request.company, [x.application.candidate_id for x in shares])
-        rows = [_client_candidate(x, hidden) for x in shares]
-        return Response(rows[0] if pk is not None else rows)
+        if pk is not None:
+            return Response(_client_candidate(shares[0], hidden))
+        return paged(
+            self, request, list(shares), lambda page: [_client_candidate(x, hidden) for x in page]
+        )
 
 
 @extend_schema(tags=["client-portal"])
@@ -690,10 +695,11 @@ class ClientOffersView(ClientMixin, APIView):
             application__job__client=self.client(request),
             status__in=["sent", "accepted", "declined", "expired"],
         )
-        return Response(
-            s.OfferClientSerializer(
-                offers.select_related("application__candidate", "application__job"), many=True
-            ).data
+        return paged(
+            self,
+            request,
+            offers.select_related("application__candidate", "application__job").order_by("-id"),
+            lambda p: s.OfferClientSerializer(p, many=True).data,
         )
 
 
@@ -708,7 +714,12 @@ class ClientJobRequestsView(ClientMixin, APIView):
     @extend_schema(summary="My job requests", responses=s.ClientJobRequestSerializer(many=True))
     def get(self, request):
         qs = JobRequest.objects.filter(company_id=request.company.pk, client=self.client(request))
-        return Response(s.ClientJobRequestSerializer(qs.order_by("-created_at"), many=True).data)
+        return paged(
+            self,
+            request,
+            qs.order_by("-created_at"),
+            lambda p: s.ClientJobRequestSerializer(p, many=True).data,
+        )
 
     @extend_schema(
         summary="Ask the agency for a new job",
@@ -763,10 +774,11 @@ class PortalOffersView(CandidateMixin, APIView):
             application__candidate__user=request.user,
             status__in=["sent", "accepted", "declined", "expired"],
         )
-        return Response(
-            s.OfferPortalSerializer(
-                offers.select_related("application__job__company"), many=True
-            ).data
+        return paged(
+            self,
+            request,
+            offers.select_related("application__job__company").order_by("-id"),
+            lambda p: s.OfferPortalSerializer(p, many=True).data,
         )
 
 

@@ -26,6 +26,7 @@ from apps.assessments.services.round2 import Round2Error
 from apps.platform.services.permissions import get_scopes
 from common.audit import AuditMixin
 from common.exceptions import APIError
+from common.pagination import paged
 from common.permissions import HasModulePermission, IsCandidateUser, IsStaffUser
 from common.storage import upload_url
 from common.viewsets import BaseCompanyReadOnlyViewSet, BaseCompanyViewSet
@@ -213,7 +214,7 @@ class SubmissionPlagiarismView(APIView):
             .select_related("other_submission__attempt__application")
             .order_by("-similarity")
         )
-        return Response(s.PlagiarismSerializer(matches, many=True).data)
+        return paged(self, request, matches, lambda p: s.PlagiarismSerializer(p, many=True).data)
 
 
 # ================================================================== candidate portal
@@ -260,7 +261,12 @@ def candidate_state(attempt) -> dict:
 class PortalRound2ListView(PortalMixin, APIView):
     @extend_schema(summary="My Round 2 tests", responses=s.AttemptSerializer(many=True))
     def get(self, request):
-        return Response(s.AttemptSerializer(self.my_attempts(request), many=True).data)
+        return paged(
+            self,
+            request,
+            self.my_attempts(request).order_by("-id"),
+            lambda p: s.AttemptSerializer(p, many=True).data,
+        )
 
 
 @extend_schema(tags=["portal-round2"])

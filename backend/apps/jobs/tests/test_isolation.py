@@ -59,7 +59,7 @@ def test_lists_and_details_are_company_scoped(api, world, url, key):
 
 def test_sources_are_company_scoped(api, world, company_a, company_b):
     Source.objects.create(company=company_a, code="campus", name="Campus drive", kind="other")
-    codes_b = {s["code"] for s in api(world["b"]).get("/api/v1/sources/").data}
+    codes_b = {s["code"] for s in api(world["b"]).get("/api/v1/sources/").data["results"]}
     assert "campus" not in codes_b and "career-page" in codes_b
 
 

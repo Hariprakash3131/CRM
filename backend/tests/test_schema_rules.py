@@ -20,7 +20,17 @@ PROJECT_APPS = {
 }
 # Indexes that deliberately do not start with company: staff login looks a user up by email
 # hash before the company is known.
-INDEX_EXCEPTIONS = {"ix_user_email_hash"}
+INDEX_EXCEPTIONS = {
+    "ix_user_email_hash",
+    # Celery beat jobs scan every company at once (reminders, expiry, retention, timers);
+    # a company-first index cannot serve those queries.
+    "ix_interview_beat",
+    "ix_offer_clock",
+    "ix_attempt_deadline",
+    "ix_asm_attempt_deadline",
+    "ix_joining_reminder",
+    "ix_violation_retention",
+}
 
 
 def project_models():

@@ -73,7 +73,7 @@ def test_client_approves_hr_sees_history_and_confidence_then_selects(
 
     r = rec.post(f"/api/v1/applications/{app.pk}/share/", {"note": "Top match"}, format="json")
     assert r.status_code == 201
-    listed = me.get("/api/v1/client/candidates/").data
+    listed = me.get("/api/v1/client/candidates/").data["results"]
     assert [x["application"] for x in listed] == [app.pk]  # the other one is not shared
     row = listed[0]
     body = str(row)
@@ -149,11 +149,11 @@ def test_client_sees_only_shared_and_only_own_client(
     other_client = Client.objects.create(company=company_a, name="Hooli Retail (fictional)")
     other_user = make_user(company_a, "Client", user_type="client")
     ClientUser.objects.create(company=company_a, client=other_client, user=other_user)
-    assert api(cuser).get("/api/v1/client/candidates/").data == []
+    assert api(cuser).get("/api/v1/client/candidates/").data["results"] == []
     api(staff["recruiter"]).post(f"/api/v1/applications/{app.pk}/share/", {}, format="json")
-    assert len(api(cuser).get("/api/v1/client/candidates/").data) == 1
-    assert api(other_user).get("/api/v1/client/candidates/").data == []
-    share_id = api(cuser).get("/api/v1/client/candidates/").data[0]["share_id"]
+    assert len(api(cuser).get("/api/v1/client/candidates/").data["results"]) == 1
+    assert api(other_user).get("/api/v1/client/candidates/").data["results"] == []
+    share_id = api(cuser).get("/api/v1/client/candidates/").data["results"][0]["share_id"]
     r = api(other_user).post(
         f"/api/v1/client/candidates/{share_id}/decision/", {"decision": "approved"}, format="json"
     )

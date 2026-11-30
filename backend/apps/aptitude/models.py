@@ -130,6 +130,7 @@ class TestAttempt(CompanyScopedModel):
         indexes = [
             models.Index(fields=["company", "review_status"], name="ix_attempt_review"),
             models.Index(fields=["company", "status"], name="ix_attempt_status"),
+            models.Index(fields=["status", "deadline_at"], name="ix_attempt_deadline"),
         ]
 
 
@@ -178,7 +179,10 @@ class Violation(CompanyScopedModel):
     class Meta:
         db_table = "violations"
         ordering = ["occurred_at"]
-        indexes = [models.Index(fields=["company", "attempt"], name="ix_violation_attempt")]
+        indexes = [
+            models.Index(fields=["company", "attempt"], name="ix_violation_attempt"),
+            models.Index(fields=["clip_deleted_at", "occurred_at"], name="ix_violation_retention"),
+        ]
 
 
 class PrecheckResult(CompanyScopedModel):

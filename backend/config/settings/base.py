@@ -68,7 +68,12 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "common.middleware.SecurityHeadersMiddleware",
 ]
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -158,8 +163,16 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 25,
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    # Public endpoints only (career page, apply, feeds); staff APIs are not throttled.
+    # Every API is rate limited: per user when signed in, per IP otherwise. Public endpoints
+    # (career page, apply, chat, tests) and auth use their own stricter scopes.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.AnonRateThrottle",
+    ],
     "DEFAULT_THROTTLE_RATES": {
+        "user": env("THROTTLE_USER", "600/min"),
+        "anon": env("THROTTLE_ANON", "60/min"),
+        "auth": env("THROTTLE_AUTH", "10/min"),
         "public_read": env("THROTTLE_PUBLIC_READ", "120/min"),
         "public_apply": env("THROTTLE_PUBLIC_APPLY", "10/hour"),
         "public_chat": env("THROTTLE_PUBLIC_CHAT", "30/min"),
@@ -217,6 +230,10 @@ CELERY_TASK_TIME_LIMIT = 15 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 14 * 60
 # Later phases add reminders, retention and the daily summary.
 CELERY_BEAT_SCHEDULE: dict = {
+    "privacy-retention": {
+        "task": "apps.candidates.tasks.run_retention",
+        "schedule": crontab(hour=2, minute=30),
+    },
     "daily-summary": {
         "task": "apps.analytics.tasks.daily_summary",
         "schedule": crontab(hour=int(env("DAILY_SUMMARY_HOUR", "8")), minute=0),
@@ -261,6 +278,9 @@ FIELD_HASH_KEY = env("FIELD_HASH_KEY")
 OTP_TTL_MINUTES = int(env("OTP_TTL_MINUTES", "10"))
 OTP_MAX_ATTEMPTS = int(env("OTP_MAX_ATTEMPTS", "5"))
 OTP_MAX_REQUESTS_PER_HOUR = int(env("OTP_MAX_REQUESTS_PER_HOUR", "5"))
+# Staff password brute force: lock the email after this many wrong passwords
+LOGIN_MAX_FAILURES = int(env("LOGIN_MAX_FAILURES", "10"))
+LOGIN_LOCK_MINUTES = int(env("LOGIN_LOCK_MINUTES", "15"))
 
 # --- Messaging (apps.platform.messaging) ---------------------------------------
 # Provider per channel: console | smtp (email) | msg91 (sms) | whatsapp_cloud (whatsapp)

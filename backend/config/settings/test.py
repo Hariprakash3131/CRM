@@ -16,6 +16,9 @@ REST_FRAMEWORK = {
         "public_apply": "10000/min",
         "public_chat": "10000/min",
         "portal_test": "10000/min",
+        "user": "100000/min",
+        "anon": "100000/min",
+        "auth": "100000/min",
     },
 }
 

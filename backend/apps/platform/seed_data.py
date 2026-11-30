@@ -278,6 +278,15 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
         ),
     },
     {
+        "code": "data_export_ready",
+        "channel": "email",
+        "subject": "Your data from {{ company }} is ready",
+        "body": (
+            "Hello {{ name }},\n\nThe copy of your data is ready to download in the candidate "
+            "portal: {{ portal_url }}\nThe file is kept for {{ days }} days.\n"
+        ),
+    },
+    {
         "code": "daily_summary",
         "channel": "email",
         "subject": "Hiring summary for {{ date }}",

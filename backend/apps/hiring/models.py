@@ -169,6 +169,7 @@ class Offer(CompanyScopedModel):
         indexes = [
             models.Index(fields=["company", "status"], name="ix_offer_company_status"),
             models.Index(fields=["company", "status", "valid_until"], name="ix_offer_expiry"),
+            models.Index(fields=["status", "valid_until"], name="ix_offer_clock"),
         ]
 
 
@@ -233,3 +234,4 @@ class Joining(CompanyScopedModel):
 
     class Meta:
         db_table = "joinings"
+        indexes = [models.Index(fields=["status", "joining_date"], name="ix_joining_reminder")]
