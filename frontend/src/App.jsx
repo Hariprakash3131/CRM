@@ -23,6 +23,10 @@ import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
 import ApplyPage from './pages/careers/ApplyPage.jsx'
+import DashboardPage from './pages/reports/DashboardPage.jsx'
+import LiveFunnelPage from './pages/reports/LiveFunnelPage.jsx'
+import ReportPage from './pages/reports/ReportPage.jsx'
+import ReportsIndexPage from './pages/reports/ReportsIndexPage.jsx'
 import ClientCandidatesPage from './pages/client/ClientCandidatesPage.jsx'
 import ClientHomePage from './pages/client/ClientHomePage.jsx'
 import ClientJobRequestsPage from './pages/client/ClientJobRequestsPage.jsx'
@@ -173,6 +177,13 @@ export default function App() {
         <Route element={<RequirePermission anyOf="onboarding.read" />}>
           <Route path="onboarding" element={<JoiningsPage />} />
           <Route path="onboarding/:applicationId" element={<OnboardingPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="reports.read" />}>
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="dashboard/me" element={<DashboardPage mine />} />
+          <Route path="dashboard/funnel" element={<LiveFunnelPage />} />
+          <Route path="reports" element={<ReportsIndexPage />} />
+          <Route path="reports/:name" element={<ReportPage />} />
         </Route>
         <Route element={<RequirePermission anyOf="settings.read" />}>
           <Route path="settings/users" element={<UsersPage />} />

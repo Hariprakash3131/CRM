@@ -4,6 +4,14 @@ export const STAFF_NAV = [
   { to: '/app', label: 'Home', icon: 'bi-house', end: true },
   { to: '/app/notifications', label: 'Notifications', icon: 'bi-bell' },
   {
+    section: 'Insights',
+    items: [
+      { to: '/app/dashboard', label: 'Dashboard', icon: 'bi-speedometer2', anyOf: ['reports.read'], end: true },
+      { to: '/app/dashboard/me', label: 'My dashboard', icon: 'bi-person-badge', anyOf: ['reports.read'] },
+      { to: '/app/reports', label: 'Reports', icon: 'bi-bar-chart', anyOf: ['reports.read'] },
+    ],
+  },
+  {
     section: 'Hiring',
     items: [
       { to: '/app/jobs', label: 'Jobs', icon: 'bi-briefcase', anyOf: ['jobs.read'] },

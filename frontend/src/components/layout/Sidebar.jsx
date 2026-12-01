@@ -19,7 +19,7 @@ export default function Sidebar({ onNavigate }) {
               {entry.section}
             </p>
             {entry.items.map((item) => (
-              <NavLink key={item.to} to={item.to} className={link} onClick={onNavigate}>
+              <NavLink key={item.to} to={item.to} end={item.end} className={link} onClick={onNavigate}>
                 <i className={`bi ${item.icon}`} aria-hidden="true" />
                 {item.label}
               </NavLink>

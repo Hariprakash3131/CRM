@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Contract check against the REAL API (skipped unless LIVE_API=1):
 //   LIVE_API=1 VITE_API_BASE_URL=http://localhost:8000/api/v1 npx vitest run src/api/live.contract.test.js
-// Signs in as the demo admin and calls every M1-M7 function the pages use.
+// Signs in as the demo admin and calls every M1-M8 function the pages use.
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const live = process.env.LIVE_API === '1'
@@ -451,5 +451,50 @@ describe.skipIf(!live)('live API contract (M7 client, HR, offers, onboarding)', 
     expect(one).toEqual(expect.objectContaining({ ctc: expect.any(Number), company: expect.any(String), status: expect.any(String) }))
     expect(one.breakup === null || (typeof one.breakup === 'object' && !Array.isArray(one.breakup))).toBe(true)
     expect(await step('my documents', () => h.myDocuments())).toEqual(expect.any(Array))
+  }, 60000)
+})
+
+// M8. Reports read the crm_report views; exports are audit logged.
+describe.skipIf(!live)('live API contract (M8 dashboard + reports)', () => {
+  let auth
+  let r
+  beforeAll(async () => {
+    auth = await import('./auth.js')
+    r = await import('./reports.js')
+  })
+
+  it('manager: every report, filters, and Excel / PDF export', async () => {
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+    const o = await r.getOverview()
+    expect(o).toEqual(expect.objectContaining({ open_jobs: expect.any(Number), funnel: expect.any(Array), offers: expect.any(Object), as_of: expect.any(String) }))
+    expect(o.funnel[0]).toEqual(expect.objectContaining({ stage: 'applied', applications: expect.any(Number) }))
+    const f = await r.getFunnel({ job: o.funnel.length ? undefined : 0 })
+    expect(f[0].applications).toBe(o.funnel[0].applications)
+    const week = await r.getOverview({ date_from: '2026-11-24', date_to: '2026-11-30' })
+    expect(week.applications).toBeLessThanOrEqual(o.applications)
+    await expect(r.getOverview({ date_from: '2026-12-31', date_to: '2026-01-01' })).rejects.toMatchObject({ status: 400 })
+    expect(await r.getSources()).toEqual(expect.any(Array))
+    expect(await r.getRecruiters()).toEqual(expect.any(Array))
+    expect(await r.getTimeToHire()).toEqual(expect.objectContaining({ hires: expect.any(Number) }))
+    expect(await r.getCostPerHire()).toEqual(expect.objectContaining({ jobs: expect.any(Array) }))
+    expect(await r.getIntegrity()).toEqual(expect.objectContaining({ pending: expect.any(Number) }))
+    expect(await r.getForecast()).toEqual(expect.objectContaining({ basis: expect.any(String), jobs: expect.any(Array) }))
+    expect(await r.getDropOffRisk()).toEqual(expect.objectContaining({ rule: expect.any(String), applications: expect.any(Array) }))
+    for (const file of ['xlsx', 'pdf']) {
+      const { blob, filename } = await r.exportReport('overview', {}, file)
+      const size = blob?.size ?? blob?.byteLength ?? blob?.length
+      expect(size).toBeGreaterThan(500)
+      expect(filename).toMatch(new RegExp(`^overview-.*\.${file}$`))
+    }
+  }, 60000)
+
+  it('recruiter: own numbers only, never more than the whole company', async () => {
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+    const company = await r.getOverview()
+    await auth.login({ email: 'recruiter2@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+    const mine = await r.getOverview()
+    expect(mine.applications).toBeLessThan(company.applications)
+    const asSomeoneElse = await r.getOverview({ recruiter: 110 })
+    expect(asSomeoneElse.applications).toBe(mine.applications) // the server ignores another recruiter id
   }, 60000)
 })
