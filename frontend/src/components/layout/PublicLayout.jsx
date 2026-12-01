@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom'
+import CareersChat from '../chat/CareersChat.jsx'
 
 // Login pages and the public career site.
 export default function PublicLayout() {
@@ -10,6 +11,7 @@ export default function PublicLayout() {
       <main className="flex flex-1 justify-center px-3 py-8">
         <Outlet />
       </main>
+      <CareersChat />
     </div>
   )
 }

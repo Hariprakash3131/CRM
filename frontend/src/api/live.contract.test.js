@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Contract check against the REAL API (skipped unless LIVE_API=1):
 //   LIVE_API=1 VITE_API_BASE_URL=http://localhost:8000/api/v1 npx vitest run src/api/live.contract.test.js
-// Signs in as the demo admin and calls every M1-M8 function the pages use.
+// Signs in as the demo admin and calls every M1-M8 and chat function the pages use.
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const live = process.env.LIVE_API === '1'
@@ -496,5 +496,43 @@ describe.skipIf(!live)('live API contract (M8 dashboard + reports)', () => {
     expect(mine.applications).toBeLessThan(company.applications)
     const asSomeoneElse = await r.getOverview({ recruiter: 110 })
     expect(asSomeoneElse.applications).toBe(mine.applications) // the server ignores another recruiter id
+  }, 60000)
+})
+
+// Chatbot. Stops before contact details, so no candidate or application is created.
+describe.skipIf(!live)('live API contract (Chatbot)', () => {
+  let auth
+  let chat
+  beforeAll(async () => {
+    auth = await import('./auth.js')
+    chat = await import('./chat.js')
+  })
+
+  it('web chat: start with consent, answer, switch language, read messages, wrong token refused', async () => {
+    await auth.logout().catch(() => {})
+    const s = await chat.startChat({ company: 'acme-demo', language: 'en', consent: true })
+    expect(s).toEqual(expect.objectContaining({ id: expect.any(Number), token: expect.any(String), state: 'active', replies: expect.any(Array) }))
+    expect(s.replies.length).toBeGreaterThan(0)
+    const next = await chat.sendChat(s.id, s.token, 'Chat Contract Tester (fictional)')
+    expect(next.replies.length).toBeGreaterThan(0)
+    const ta = await chat.setChatLanguage(s.id, s.token, 'ta')
+    expect(ta.language).toBe('ta')
+    const msgs = await chat.chatMessages(s.id, s.token)
+    expect(msgs.map((m) => m.direction)).toEqual(expect.arrayContaining(['in', 'out']))
+    expect(msgs.find((m) => m.direction === 'in').text).toBe('Chat Contract Tester (fictional)')
+    const after = await chat.chatMessages(s.id, s.token, msgs[msgs.length - 1].id)
+    expect(after).toEqual([])
+    await expect(chat.chatMessages(s.id, 'not-the-token')).rejects.toMatchObject({ status: 404 })
+    await expect(chat.startChat({ company: 'no-such-company' })).rejects.toMatchObject({ status: 404 })
+  }, 60000)
+
+  it('staff: handover queue lists sessions by state', async () => {
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+    for (const state of ['handed_over', 'active']) {
+      const list = await chat.listHandovers({ state })
+      expect(list).toEqual(expect.objectContaining({ count: expect.any(Number), results: expect.any(Array) }))
+      list.results.forEach((h) => expect(h.state).toBe(state))
+      if (list.results[0]) expect(await chat.getHandover(list.results[0].id)).toEqual(expect.objectContaining({ messages: expect.any(Array), answers: expect.any(Object) }))
+    }
   }, 60000)
 })

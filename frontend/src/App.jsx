@@ -23,6 +23,7 @@ import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
 import ApplyPage from './pages/careers/ApplyPage.jsx'
+import HandoverQueuePage from './pages/chat/HandoverQueuePage.jsx'
 import DashboardPage from './pages/reports/DashboardPage.jsx'
 import LiveFunnelPage from './pages/reports/LiveFunnelPage.jsx'
 import ReportPage from './pages/reports/ReportPage.jsx'
@@ -130,6 +131,7 @@ export default function App() {
         </Route>
         <Route element={<RequirePermission anyOf="candidates.update" />}>
           <Route path="jobs/:id/board" element={<ShortlistBoardPage />} />
+          <Route path="chat/handovers" element={<HandoverQueuePage />} />
         </Route>
         <Route element={<RequirePermission anyOf="screening.override" />}>
           <Route path="cv-flags" element={<CvFlagsPage />} />

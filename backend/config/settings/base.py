@@ -220,9 +220,9 @@ SPECTACULAR_SETTINGS = {
 
 # --- CORS -----------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
-# The candidate test pages send the invite token in X-Test-Token (no login), so the browser's
-# preflight must allow it next to the default headers.
-CORS_ALLOW_HEADERS = (*default_headers, "x-test-token")
+# Token headers sent from the browser without a login: the proctored test (X-Test-Token) and the
+# public chat widget (X-Chat-Token). The preflight must allow them next to the default headers.
+CORS_ALLOW_HEADERS = (*default_headers, "x-test-token", "x-chat-token")
 
 # --- Celery ---------------------------------------------------------------
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", REDIS_URL)

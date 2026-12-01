@@ -640,15 +640,22 @@ def test_every_list_endpoint_is_paginated():
         assert getattr(cls, "pagination_class", None) is not None, url
 
 
+@pytest.mark.parametrize(
+    "url,header",
+    [
+        ("/api/v1/portal/attempts/1/", "x-test-token"),  # proctored test pages
+        ("/api/v1/chat/sessions/1/messages/", "x-chat-token"),  # public chat widget
+    ],
+)
 @override_settings(CORS_ALLOWED_ORIGINS=["http://localhost:5173"])
-def test_cors_preflight_allows_the_test_token_header(client):
-    """The candidate test pages send X-Test-Token from the browser; the preflight must allow it."""
+def test_cors_preflight_allows_the_token_headers(client, url, header):
+    """Pages without a login send a token header from the browser; the preflight must allow it."""
     res = client.options(
-        "/api/v1/portal/attempts/1/",
+        url,
         HTTP_ORIGIN="http://localhost:5173",
         HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
-        HTTP_ACCESS_CONTROL_REQUEST_HEADERS="x-test-token, content-type",
+        HTTP_ACCESS_CONTROL_REQUEST_HEADERS=f"{header}, content-type",
     )
     allowed = res.headers.get("Access-Control-Allow-Headers", "")
-    assert "x-test-token" in allowed
+    assert header in allowed
     assert "authorization" in allowed

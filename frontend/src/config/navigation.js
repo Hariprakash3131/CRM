@@ -17,6 +17,7 @@ export const STAFF_NAV = [
       { to: '/app/jobs', label: 'Jobs', icon: 'bi-briefcase', anyOf: ['jobs.read'] },
       { to: '/app/jobs/approvals', label: 'Job approvals', icon: 'bi-check2-square', anyOf: ['jobs.approve'] },
       { to: '/app/candidates', label: 'Candidates', icon: 'bi-people', anyOf: ['candidates.read'] },
+      { to: '/app/chat/handovers', label: 'Chat handovers', icon: 'bi-chat-square-text', anyOf: ['candidates.update'] },
       { to: '/app/talent-pool', label: 'Talent pool', icon: 'bi-collection', anyOf: ['candidates.read'] },
       { to: '/app/interviews', label: 'Interviews', icon: 'bi-calendar-week', anyOf: ['interviews.read'] },
       { to: '/app/offers', label: 'Offers', icon: 'bi-file-earmark-text', anyOf: ['offers.read'] },
