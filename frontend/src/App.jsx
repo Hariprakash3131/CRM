@@ -23,6 +23,18 @@ import SubscriptionPage from './pages/settings/SubscriptionPage.jsx'
 import TemplatesPage from './pages/settings/TemplatesPage.jsx'
 import UsersPage from './pages/settings/UsersPage.jsx'
 import ApplyPage from './pages/careers/ApplyPage.jsx'
+import ClientCandidatesPage from './pages/client/ClientCandidatesPage.jsx'
+import ClientHomePage from './pages/client/ClientHomePage.jsx'
+import ClientJobRequestsPage from './pages/client/ClientJobRequestsPage.jsx'
+import ClientOffersPage from './pages/client/ClientOffersPage.jsx'
+import HRInterviewPage from './pages/hiring/HRInterviewPage.jsx'
+import JoiningsPage from './pages/hiring/JoiningsPage.jsx'
+import OfferEditorPage from './pages/hiring/OfferEditorPage.jsx'
+import OfferListPage from './pages/hiring/OfferListPage.jsx'
+import OnboardingPage from './pages/hiring/OnboardingPage.jsx'
+import MyOffersPage from './pages/portal/MyOffersPage.jsx'
+import OfferAcceptPage from './pages/portal/OfferAcceptPage.jsx'
+import OnboardingUploadPage from './pages/portal/OnboardingUploadPage.jsx'
 import AssessmentDetailPage from './pages/round2/AssessmentDetailPage.jsx'
 import AssessmentLibraryPage from './pages/round2/AssessmentLibraryPage.jsx'
 import MyRound2Page from './pages/round2/MyRound2Page.jsx'
@@ -148,6 +160,20 @@ export default function App() {
           <Route path="round2" element={<Round2ListPage />} />
           <Route path="round2/:id/report" element={<Round2ReportPage />} />
         </Route>
+        <Route element={<RequirePermission anyOf="interviews.approve" />}>
+          <Route path="hr-interview/:applicationId" element={<HRInterviewPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="offers.read" />}>
+          <Route path="offers" element={<OfferListPage />} />
+          <Route path="offers/:id" element={<OfferEditorPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="offers.create" />}>
+          <Route path="offers/new" element={<OfferEditorPage />} />
+        </Route>
+        <Route element={<RequirePermission anyOf="onboarding.read" />}>
+          <Route path="onboarding" element={<JoiningsPage />} />
+          <Route path="onboarding/:applicationId" element={<OnboardingPage />} />
+        </Route>
         <Route element={<RequirePermission anyOf="settings.read" />}>
           <Route path="settings/users" element={<UsersPage />} />
           <Route path="settings/company" element={<CompanySettingsPage />} />
@@ -166,8 +192,11 @@ export default function App() {
       </Route>
 
       <Route path="/client" element={<RequirePortal portal="client"><PortalLayout notificationsLink="/client/notifications" /></RequirePortal>}>
-        <Route index element={<PortalHomePage portal="client" />} />
+        <Route index element={<ClientHomePage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="candidates" element={<ClientCandidatesPage />} />
+        <Route path="offers" element={<ClientOffersPage />} />
+        <Route path="job-requests" element={<ClientJobRequestsPage />} />
       </Route>
 
       <Route path="/portal" element={<RequirePortal portal="candidate"><PortalLayout notificationsLink="/portal/notifications" /></RequirePortal>}>
@@ -177,6 +206,9 @@ export default function App() {
         <Route path="interviews/:id/slots" element={<SlotPickerPage />} />
         <Route path="ai-interview/:id" element={<AIInterviewPage />} />
         <Route path="round2" element={<MyRound2Page />} />
+        <Route path="offers" element={<MyOffersPage />} />
+        <Route path="offers/:id" element={<OfferAcceptPage />} />
+        <Route path="onboarding" element={<OnboardingUploadPage />} />
         <Route path="round2/:id" element={<Round2Layout />}>
           <Route index element={<Round2HomePage />} />
           <Route path="code/:task" element={<Round2TaskPage />} />

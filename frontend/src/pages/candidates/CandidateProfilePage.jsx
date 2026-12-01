@@ -146,6 +146,9 @@ export default function CandidateProfilePage() {
                         Screen again
                       </Button>
                     )}
+                    {can('interviews.approve') && (
+                      <Link to={`/app/hr-interview/${a.id}`} className="inline-flex min-h-10 items-center rounded-md border border-slate-300 px-3 text-sm">HR stage</Link>
+                    )}
                     {can('candidates.update') && !['rejected', 'withdrawn', 'joined'].includes(a.status) && (
                       <Button variant="secondary" onClick={() => setDialog({ kind: 'status', app: a })}>Change status</Button>
                     )}

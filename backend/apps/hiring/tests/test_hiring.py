@@ -268,6 +268,7 @@ def test_offer_approved_sent_otp_accepted_documents_verified_joined(
     me = api(cuser)
     mine = me.get(f"/api/v1/portal/offers/{oid}/").data
     assert mine["ctc"] == 1200000 and mine["pdf_url"]
+    assert mine["breakup"] == OFFER["breakup"]  # an object, not the decrypted JSON text
     assert me.post(f"/api/v1/portal/offers/{oid}/code/").status_code == 202
     code = otp_from_email(cuser.email)
     wrong = "000000" if code != "000000" else "111111"
@@ -468,3 +469,12 @@ def test_isolation(api, company_b, make_user, staff, selected, django_capture_on
         == 404
     )
     assert not OnboardingDocument.objects.filter(application__candidate__user=stranger).exists()
+
+
+def test_client_job_list_counts_applications(api, client_user, agency_job, finalists):
+    """The client dashboard shows how many people applied to each of its jobs."""
+    _, cuser = client_user
+    finalists(2)
+    rows = api(cuser).get("/api/v1/client/jobs/").data["results"]
+    row = next(r for r in rows if r["id"] == agency_job.pk)
+    assert row["application_count"] == 2

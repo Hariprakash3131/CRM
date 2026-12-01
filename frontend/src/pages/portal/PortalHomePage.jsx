@@ -20,6 +20,18 @@ export default function PortalHomePage({ portal }) {
           </Link>
         )}
         {portal === 'candidate' && (
+          <Link to="/portal/offers" className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
+            <i className="bi bi-envelope-open text-xl text-indigo-600" aria-hidden="true" />
+            <span className="font-medium text-slate-800">My offers</span>
+          </Link>
+        )}
+        {portal === 'candidate' && (
+          <Link to="/portal/onboarding" className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
+            <i className="bi bi-folder2-open text-xl text-indigo-600" aria-hidden="true" />
+            <span className="font-medium text-slate-800">Joining documents</span>
+          </Link>
+        )}
+        {portal === 'candidate' && (
           <Link to="/portal/round2" className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-indigo-300">
             <i className="bi bi-code-square text-xl text-indigo-600" aria-hidden="true" />
             <span className="font-medium text-slate-800">Round 2 tests</span>

@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Contract check against the REAL API (skipped unless LIVE_API=1):
 //   LIVE_API=1 VITE_API_BASE_URL=http://localhost:8000/api/v1 npx vitest run src/api/live.contract.test.js
-// Signs in as the demo admin and calls every M1-M6 function the pages use.
+// Signs in as the demo admin and calls every M1-M7 function the pages use.
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const live = process.env.LIVE_API === '1'
@@ -385,4 +385,71 @@ describe.skipIf(!live)('live API contract (M6 Round 2)', () => {
     const done = await r2.finishRound2(attemptId)
     expect(done.status).toBe('submitted')
   }, 120000)
+})
+
+// M7. Read-only except refusals. Client and candidate parts sign in with email OTPs:
+// LIVE_CLIENT_OTP (client@initech.example.test), LIVE_CANDIDATE_EMAIL + LIVE_CANDIDATE_OTP.
+describe.skipIf(!live)('live API contract (M7 client, HR, offers, onboarding)', () => {
+  let auth
+  let h
+  beforeAll(async () => {
+    auth = await import('./auth.js')
+    h = await import('./hiring.js')
+  })
+  const step = async (name, fn) => {
+    try {
+      return await fn()
+    } catch (err) {
+      throw new Error(`${name}: ${err.status} ${err.code} ${err.message} ${JSON.stringify(err.fields)}`)
+    }
+  }
+
+  it('staff: HR stage, Hire Confidence, offers, next-best, onboarding, joinings, and refusals', async () => {
+    await auth.login({ email: 'hr@acme-demo.example.test', password: 'Demo-Fict!onal-2026', company: 'acme-demo' })
+    const offers = await step('offers', () => h.listOffers({ page_size: 100 }))
+    const accepted = offers.results.find((o) => o.status === 'accepted' && o.candidate_name)
+    const app = await step('application', () => h.getApplication(accepted.application))
+    expect(app).toEqual(expect.objectContaining({ candidate: expect.any(Number), job_title: expect.any(String) }))
+    const hc = await step('hire-confidence', () => h.getHireConfidence(app.candidate, app.id))
+    expect(hc).toEqual(expect.objectContaining({ score: expect.any(Number), recommendation: expect.stringMatching(/strong_hire|hire|borderline|no_hire/), evidence: expect.any(Array), rounds: expect.any(Object) }))
+    expect(hc.evidence.length).toBeGreaterThan(0)
+    expect((await step('hr-feedback', () => h.listHRFeedback(app.id))).results).toEqual(expect.any(Array))
+    await expect(h.saveHRFeedback({ application: app.id, decision: 'selected', reason: 'short' })).rejects.toMatchObject({ status: 400 })
+    await expect(h.createOffer({ application: app.id, designation: 'X', ctc: 100, joining_date: '2027-01-04', location: 'Pune' })).rejects.toMatchObject({ status: 409, code: 'not_selected' })
+    expect((await step('templates', () => h.listOfferTemplates())).results).toEqual(expect.any(Array))
+    const offer = await step('offer', () => h.getOffer(accepted.id))
+    expect(typeof offer.ctc).toBe('number')
+    const declined = offers.results.find((o) => o.status === 'declined')
+    if (declined) expect(await step('next-best', () => h.nextBest(declined.id))).toEqual(expect.any(Array))
+    const docs = await step('documents', () => h.listDocuments(app.id))
+    expect(docs[0]).toEqual(expect.objectContaining({ kind: expect.any(String), label: expect.any(String), status: expect.any(String) }))
+    const uploaded = docs.find((d) => d.original_name)
+    if (uploaded) expect(await step('document file', () => h.documentFile(uploaded.id))).toEqual(expect.objectContaining({ url: expect.any(String), expires_in: 300 }))
+    expect((await step('joinings', () => h.listJoinings())).results[0]).toEqual(expect.objectContaining({ application: expect.any(Number), status: expect.any(String) }))
+  }, 60000)
+
+  it.skipIf(!process.env.LIVE_CLIENT_OTP)('client: jobs, shared candidates without contacts, offers without salary, requests, refusal', async () => {
+    await auth.verifyOtp({ company: 'acme-demo', email: 'client@initech.example.test', code: process.env.LIVE_CLIENT_OTP, userType: 'client' })
+    const jobs = (await step('client jobs', () => h.clientJobs())).results
+    expect(jobs.some((j) => j.application_count > 0)).toBe(true)
+    const shared = await step('client candidates', () => h.clientCandidates())
+    expect(shared.results.length).toBeGreaterThan(0)
+    const c = shared.results[0]
+    expect(c.candidate).not.toHaveProperty('email')
+    expect(c.candidate).not.toHaveProperty('phone')
+    const offers = await step('client offers', () => h.clientOffers())
+    offers.results.forEach((o) => expect(o).not.toHaveProperty('ctc'))
+    expect((await step('client requests', () => h.clientJobRequests())).results).toEqual(expect.any(Array))
+    await expect(h.clientDecideCandidate(c.share_id, 'rejected', '')).rejects.toMatchObject({ status: 400 })
+  }, 60000)
+
+  it.skipIf(!process.env.LIVE_CANDIDATE_OTP)('candidate: my offers with salary and my onboarding documents', async () => {
+    await auth.verifyOtp({ company: 'acme-demo', email: process.env.LIVE_CANDIDATE_EMAIL, code: process.env.LIVE_CANDIDATE_OTP, userType: 'candidate' })
+    const mine = await step('my offers', () => h.myOffers())
+    expect(mine.results.length).toBeGreaterThan(0)
+    const one = await step('my offer', () => h.myOffer(mine.results[0].id))
+    expect(one).toEqual(expect.objectContaining({ ctc: expect.any(Number), company: expect.any(String), status: expect.any(String) }))
+    expect(one.breakup === null || (typeof one.breakup === 'object' && !Array.isArray(one.breakup))).toBe(true)
+    expect(await step('my documents', () => h.myDocuments())).toEqual(expect.any(Array))
+  }, 60000)
 })

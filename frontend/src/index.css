@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* Browsers give <fieldset> min-width: min-content, so forms inside one refuse to shrink on a
+   375 px phone and push the page sideways. Let every fieldset shrink like a normal block. */
+@layer base {
+  fieldset {
+    min-inline-size: 0;
+  }
+}

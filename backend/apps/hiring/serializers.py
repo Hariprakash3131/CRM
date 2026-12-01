@@ -279,6 +279,10 @@ class OfferPortalSerializer(serializers.ModelSerializer):
     job_title = serializers.CharField(source="application.job.title", read_only=True)
     company = serializers.CharField(source="application.job.company.name", read_only=True)
     ctc = serializers.IntegerField(read_only=True)
+    # an encrypted JSON field: declare it, or DRF sends the decrypted text instead of an object
+    breakup = serializers.DictField(
+        child=serializers.IntegerField(), read_only=True, allow_null=True
+    )
 
     class Meta:
         model = Offer

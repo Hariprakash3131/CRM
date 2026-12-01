@@ -15,11 +15,14 @@ const TONE = {
   queued: 'amber', processing: 'amber', done: 'green', created: 'green', linked: 'blue',
   already_applied: 'gray', failed: 'red', parsed: 'green', pending: 'amber', parsing: 'amber', needs_ocr: 'amber',
   // cv flags
-  confirmed: 'red', dismissed: 'gray',
+  dismissed: 'gray',
   // interviews
   pending_slot: 'amber', scheduled: 'blue', rescheduled: 'blue', in_progress: 'amber', completed: 'green', cancelled: 'gray',
   // round 2 / tests
   not_started: 'gray', submitted: 'green', expired: 'gray',
+  // offers, documents, joining, client feedback
+  approved: 'green', sent: 'blue', accepted: 'green', declined: 'red', uploaded: 'blue', verified: 'green',
+  confirmed: 'blue', not_joined: 'red', converted: 'green', new: 'blue', comment: 'gray',
 }
 
 export function statusLabel(status) {

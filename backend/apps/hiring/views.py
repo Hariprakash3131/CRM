@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import uuid
 
-from django.db.models import Q
+from django.db.models import Count, Q
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
@@ -546,7 +546,9 @@ class ClientJobsView(ClientMixin, APIView):
 
     @extend_schema(summary="My jobs", responses=JobSerializer(many=True))
     def get(self, request):
-        jobs = Job.objects.filter(company_id=request.company.pk, client=self.client(request))
+        jobs = Job.objects.filter(
+            company_id=request.company.pk, client=self.client(request)
+        ).annotate(application_count=Count("applications", distinct=True))
         return paged(
             self,
             request,
